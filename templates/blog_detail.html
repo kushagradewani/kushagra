@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} — Alex Mercer Blog{% endblock %}
+
+{% block extra_head %}
+<style>
+  .bd-accent   { color: {{ post.cover_color_a }}; }
+  .bd-glow     { text-shadow: 0 0 20px {{ post.cover_color_a }}60; }
+  .toc-link:hover,.toc-link.active { color:{{ post.cover_color_a }};border-left-color:{{ post.cover_color_a }}; }
+  .bd-hero-bg  { background: radial-gradient(ellipse 80% 60% at 50% 0%, {{ post.cover_color_a }}14 0%, transparent 60%),
+                              radial-gradient(ellipse 50% 40% at 85% 20%, {{ post.cover_color_b }}10 0%, transparent 60%); }
+  .callout-box { border-left: 3px solid {{ post.cover_color_a }}; background: {{ post.cover_color_a }}08; }
+  .progress-bar-fill { background: linear-gradient(90deg, {{ post.cover_color_a }}, {{ post.cover_color_b }}); }
+  .like-btn:hover,.like-btn.liked { color:{{ post.cover_color_a }};border-color:{{ post.cover_color_a }};background:{{ post.cover_color_a }}12; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ READING PROGRESS ═══ -->
+<div class="reading-progress" id="readingProgress"></div>
+
+<!-- ═══ HERO ═══ -->
+<section class="bd-hero bd-hero-bg mt-5 pt-5 pb-4">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav class="pd-breadcrumb mb-4" data-aos="fade-right">
+      <a href="{{ url_for('index') }}">Home</a>
+      <span class="bc-sep"><i class="bi bi-chevron-right"></i></span>
+      <a href="{{ url_for('blog') }}">Blog</a>
+      <span class="bc-sep"><i class="bi bi-chevron-right"></i></span>
+      <span>{{ post.title[:40] }}{% if post.title|length > 40 %}…{% endif %}</span>
+    </nav>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-9 text-center">
+        <!-- Tag + Meta -->
+        <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap mb-4" data-aos="fade-up">
+          <span class="blog-tag" style="background:{{ post.tag_color }}18;border-color:{{ post.tag_color }}40;color:{{ post.tag_color }};font-size:.85rem;padding:.35rem 1.1rem">
+            {{ post.tag }}
+          </span>
+          <span class="blog-date"><i class="bi bi-calendar3 me-1"></i>{{ post.date }}</span>
+          <span class="read-time"><i class="bi bi-clock me-1"></i>{{ post.read_time }}</span>
+          <span style="font-size:.8rem;color:var(--light)"><i class="bi bi-eye me-1"></i>{{ post.views }} views</span>
+        </div>
+
+        <!-- Title -->
+        <h1 class="bd-title" data-aos="fade-up" data-aos-delay="100">{{ post.title }}</h1>
+        <p class="bd-subtitle mt-3" data-aos="fade-up" data-aos-delay="150">{{ post.subtitle }}</p>
+
+        <!-- Cover art -->
+        <div class="bd-cover-art mt-5 glass-card overflow-hidden" data-aos="zoom-in" data-aos-delay="200">
+          <div style="background:linear-gradient(135deg,{{ post.cover_color_a }}18,{{ post.cover_color_b }}30);height:260px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+            <svg class="position-absolute w-100 h-100" style="top:0;left:0;opacity:.1" viewBox="0 0 800 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              {% for i in range(0,800,35) %}<line x1="{{ i }}" y1="0" x2="{{ i }}" y2="260" stroke="{{ post.cover_color_a }}" stroke-width="0.5"/>{% endfor %}
+              {% for i in range(0,260,35) %}<line x1="0" y1="{{ i }}" x2="800" y2="{{ i }}" stroke="{{ post.cover_color_a }}" stroke-width="0.5"/>{% endfor %}
+            </svg>
+            <div class="position-relative text-center">
+              <div style="font-size:5rem;filter:drop-shadow(0 0 30px {{ post.cover_color_a }}80)">{{ post.cover_emoji }}</div>
+              <div style="font-family:var(--font-mono);font-size:.75rem;color:{{ post.cover_color_a }};letter-spacing:3px;margin-top:.5rem;opacity:.7">{{ post.tag.upper() }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MAIN CONTENT + SIDEBAR ═══ -->
+<section class="section-block py-5">
+  <div class="container">
+    <div class="row g-5 justify-content-center">
+
+      <!-- ── ARTICLE BODY ── -->
+      <div class="col-lg-8" id="articleBody">
+
+        <!-- Author note -->
+        {% if post.author_note %}
+        <div class="author-note glass-card p-4 mb-5 d-flex gap-3 align-items-start" data-aos="fade-up">
+          <div class="author-avatar">AM</div>
+          <div>
+            <div class="author-name">Alex Mercer <span class="author-role">· Author</span></div>
+            <p class="author-note-text mt-1">{{ post.author_note }}</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Render sections -->
+        {% for section in post.sections %}
+
+          {% if section.type == 'intro' %}
+          <p class="bd-intro-text" data-aos="fade-up">{{ section.content }}</p>
+
+          {% elif section.type == 'heading' %}
+          <h2 class="bd-heading mt-5 mb-3" data-aos="fade-up" id="sec-{{ loop.index }}">
+            <span class="bd-heading-dot"></span>{{ section.content }}
+          </h2>
+
+          {% elif section.type == 'subheading' %}
+          <h3 class="bd-subheading mt-4 mb-2" data-aos="fade-up">{{ section.content }}</h3>
+
+          {% elif section.type == 'text' %}
+          <p class="bd-body-text" data-aos="fade-up">{{ section.content }}</p>
+
+          {% elif section.type == 'callout' %}
+          <div class="callout-box p-4 rounded-3 my-4" data-aos="fade-up">
+            <div class="callout-title mb-2">
+              <i class="bi bi-lightbulb-fill me-2" style="color:{{ post.cover_color_a }}"></i>
+              <strong>{{ section.title }}</strong>
+            </div>
+            <p class="mb-0" style="color:var(--text-secondary)">{{ section.content }}</p>
+          </div>
+
+          {% elif section.type == 'code' %}
+          <div class="code-block-wrap my-4" data-aos="fade-up">
+            {% if section.caption %}
+            <div class="code-caption">
+              <i class="bi bi-terminal me-2"></i>{{ section.caption }}
+              <span class="code-lang">{{ section.language }}</span>
+            </div>
+            {% endif %}
+            <div class="code-block">
+              <button class="copy-btn" onclick="copyCode(this)">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+              <pre><code class="language-{{ section.language }}">{{ section.content | e }}</code></pre>
+            </div>
+          </div>
+
+          {% elif section.type == 'list' %}
+          <ul class="bd-list my-3" data-aos="fade-up">
+            {% for item in section["items"] %}
+            <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+
+          {% elif section.type == 'quote' %}
+          <blockquote class="bd-quote my-4" data-aos="fade-up">
+            <p>{{ section.content }}</p>
+            {% if section.author %}<cite>— {{ section.author }}</cite>{% endif %}
+          </blockquote>
+
+          {% elif section.type == 'image' %}
+          <div class="bd-image-wrap my-4 glass-card overflow-hidden" data-aos="zoom-in">
+            <div style="height:200px;background:linear-gradient(135deg,{{ post.cover_color_a }}15,{{ post.cover_color_b }}20);display:flex;align-items:center;justify-content:center;">
+              <span style="font-size:3rem;opacity:.5">🖼️</span>
+            </div>
+            {% if section.caption %}
+            <p class="text-center py-2 mb-0" style="font-size:.78rem;color:var(--light);font-family:var(--font-mono)">{{ section.caption }}</p>
+            {% endif %}
+          </div>
+
+          {% elif section.type == 'conclusion' %}
+          <div class="bd-conclusion glass-card p-4 mt-5" data-aos="fade-up">
+            <h4 style="color:var(--primary);font-family:var(--font-display);margin-bottom:1rem">
+              <i class="bi bi-flag-fill me-2"></i>Conclusion
+            </h4>
+            <p class="mb-0" style="color:var(--text-secondary);line-height:1.8">{{ section.content }}</p>
+          </div>
+          {% endif %}
+
+        {% endfor %}
+
+        <!-- Engagement bar -->
+        <div class="engagement-bar glass-card p-4 mt-5 d-flex align-items-center justify-content-between flex-wrap gap-3" data-aos="fade-up">
+          <div>
+            <p class="mb-1" style="font-weight:600;color:var(--text-primary)">Found this helpful?</p>
+            <p class="mb-0" style="font-size:.85rem;color:var(--light)">Share it with someone who'd benefit.</p>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="like-btn glass-card px-4 py-2 d-flex align-items-center gap-2" id="likeBtn" onclick="toggleLike()">
+              <i class="bi bi-heart" id="likeIcon"></i>
+              <span id="likeCount">{{ post.likes }}</span>
+            </button>
+            <a href="https://twitter.com/intent/tweet?text={{ post.title|urlencode }}" target="_blank"
+               class="btn-glow-outline py-2 px-3" style="font-size:.85rem">
+              <i class="bi bi-twitter-x me-1"></i>Share
+            </a>
+            <button onclick="navigator.clipboard.writeText(window.location.href);this.innerHTML='<i class=\'bi bi-check-lg\'></i> Copied!';setTimeout(()=>this.innerHTML='<i class=\'bi bi-link-45deg\'></i> Copy Link',2000)"
+                    class="btn-glow-outline py-2 px-3" style="font-size:.85rem">
+              <i class="bi bi-link-45deg me-1"></i>Copy Link
+            </button>
+          </div>
+        </div>
+
+        <!-- Author card -->
+        <div class="author-card glass-card p-5 mt-5 text-center" data-aos="fade-up">
+          <div class="author-big-avatar mx-auto mb-3">AM</div>
+          <h4 style="color:var(--text-primary);font-family:var(--font-display)">Alex Mercer</h4>
+          <p style="color:var(--primary);font-size:.9rem">Full-Stack Developer & Creative Technologist</p>
+          <p style="color:var(--text-secondary);font-size:.88rem;max-width:400px;margin:.75rem auto 0">
+            Building software that matters. Writing about what I learn along the way. 
+            Based in San Francisco.
+          </p>
+          <div class="d-flex justify-content-center gap-3 mt-4">
+            <a href="https://twitter.com/alexmercer" class="social-icon" target="_blank"><i class="bi bi-twitter-x"></i></a>
+            <a href="https://github.com/alexmercer" class="social-icon" target="_blank"><i class="bi bi-github"></i></a>
+            <a href="https://linkedin.com/in/alexmercer" class="social-icon" target="_blank"><i class="bi bi-linkedin"></i></a>
+          </div>
+        </div>
+
+      </div><!-- /col-lg-8 -->
+
+      <!-- ── SIDEBAR ── -->
+      <div class="col-lg-4">
+        <div class="bd-sidebar sticky-top" style="top:90px;">
+
+          <!-- Article info -->
+          <div class="glass-card p-4 mb-4" data-aos="fade-left">
+            <h5 class="sidebar-heading"><i class="bi bi-info-circle me-2"></i>Article Info</h5>
+            <div class="info-list mt-3">
+              {% for icon,label,val in [
+                ('bi-calendar3','Published',post.date),
+                ('bi-clock','Read Time',post.read_time),
+                ('bi-eye','Views',post.views),
+                ('bi-heart','Likes',post.likes|string),
+                ('bi-tag','Category',post.tag),
+              ] %}
+              <div class="info-row">
+                <span class="info-label"><i class="bi {{ icon }} me-2"></i>{{ label }}</span>
+                <span class="info-val">{{ val }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- TOC -->
+          <div class="glass-card p-4 mb-4" data-aos="fade-left" data-aos-delay="100">
+            <h5 class="sidebar-heading"><i class="bi bi-list-ul me-2"></i>In This Article</h5>
+            <nav class="toc-nav mt-3" id="tocNav">
+              {% for section in post.sections %}
+                {% if section.type == 'heading' %}
+                <a href="#sec-{{ loop.index }}" class="toc-link" onclick="smoothScroll(event,this)">{{ section.content }}</a>
+                {% endif %}
+              {% endfor %}
+            </nav>
+          </div>
+
+          <!-- Share -->
+          <div class="glass-card p-4 mb-4" data-aos="fade-left" data-aos-delay="200">
+            <h5 class="sidebar-heading"><i class="bi bi-share me-2"></i>Share Article</h5>
+            <div class="d-flex flex-column gap-2 mt-3">
+              <a href="https://twitter.com/intent/tweet?text={{ post.title|urlencode }}" target="_blank"
+                 class="share-btn"><i class="bi bi-twitter-x me-2"></i>Share on X</a>
+              <a href="https://linkedin.com/shareArticle?title={{ post.title|urlencode }}" target="_blank"
+                 class="share-btn"><i class="bi bi-linkedin me-2"></i>Share on LinkedIn</a>
+              <button onclick="navigator.clipboard.writeText(window.location.href)" class="share-btn">
+                <i class="bi bi-link-45deg me-2"></i>Copy Link
+              </button>
+            </div>
+          </div>
+
+          <!-- Related posts -->
+          {% if related %}
+          <div class="glass-card p-4" data-aos="fade-left" data-aos-delay="300">
+            <h5 class="sidebar-heading"><i class="bi bi-journals me-2"></i>Related Articles</h5>
+            <div class="d-flex flex-column gap-3 mt-3">
+              {% for rp in related %}
+              <a href="{{ url_for('blog_detail', slug=rp.slug) }}" class="related-post-link">
+                <span style="font-size:1.4rem">{{ rp.cover_emoji }}</span>
+                <div>
+                  <div class="related-post-title">{{ rp.title }}</div>
+                  <div class="related-post-meta">{{ rp.read_time }} · {{ rp.date }}</div>
+                </div>
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+      </div><!-- /sidebar -->
+
+    </div><!-- /row -->
+  </div>
+</section>
+
+<!-- ═══ MORE ARTICLES ═══ -->
+<section class="section-block py-5">
+  <div class="container">
+    <div class="section-header mb-4" data-aos="fade-up">
+      <span class="section-tag">Keep Reading</span>
+      <h2 class="section-title mt-2">More <span class="text-primary-glow">Articles</span></h2>
+    </div>
+    <div class="row g-4">
+      {% for rp in related %}
+      <div class="col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
+        <a href="{{ url_for('blog_detail', slug=rp.slug) }}" class="text-decoration-none">
+          <div class="blog-card glass-card h-100 p-4">
+            <div class="d-flex gap-3 mb-3 align-items-center">
+              <span style="font-size:2rem">{{ rp.cover_emoji }}</span>
+              <div>
+                <span class="blog-tag" style="background:{{ rp.tag_color }}18;border-color:{{ rp.tag_color }}40;color:{{ rp.tag_color }}">{{ rp.tag }}</span>
+                <div class="blog-date mt-1"><i class="bi bi-calendar3 me-1"></i>{{ rp.date }}</div>
+              </div>
+            </div>
+            <h4 class="blog-title">{{ rp.title }}</h4>
+            <p class="blog-excerpt mt-2">{{ rp.excerpt[:110] }}...</p>
+            <span class="read-more-link mt-3 d-inline-block">Read Article <i class="bi bi-arrow-right ms-1"></i></span>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+      <div class="col-12 text-center mt-3" data-aos="fade-up">
+        <a href="{{ url_for('blog') }}" class="btn-glow-outline">
+          <i class="bi bi-grid me-2"></i>View All Articles
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Reading progress bar
+  const rp = document.getElementById('readingProgress');
+  window.addEventListener('scroll', () => {
+    const body = document.body, html = document.documentElement;
+    const total = Math.max(body.scrollHeight, html.scrollHeight) - window.innerHeight;
+    if (rp) rp.style.width = (window.scrollY / total * 100) + '%';
+  }, { passive: true });
+
+  // TOC scrollspy
+  const headings = document.querySelectorAll('.bd-heading');
+  const tocLinks = document.querySelectorAll('.toc-link');
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tocLinks.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector(`.toc-link[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -60% 0px' });
+  headings.forEach(h => spy.observe(h));
+
+  function smoothScroll(e, el) {
+    e.preventDefault();
+    const target = document.querySelector(el.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Like button
+  let liked = false;
+  function toggleLike() {
+    liked = !liked;
+    const btn = document.getElementById('likeBtn');
+    const icon = document.getElementById('likeIcon');
+    const cnt = document.getElementById('likeCount');
+    btn.classList.toggle('liked', liked);
+    icon.className = liked ? 'bi bi-heart-fill' : 'bi bi-heart';
+    cnt.textContent = parseInt(cnt.textContent) + (liked ? 1 : -1);
+  }
+
+  // Copy code
+  function copyCode(btn) {
+    const code = btn.nextElementSibling.querySelector('code').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      btn.innerHTML = '<i class="bi bi-check-lg"></i> Copied!';
+      btn.style.color = '#10b981';
+      setTimeout(() => { btn.innerHTML = '<i class="bi bi-clipboard"></i> Copy'; btn.style.color = ''; }, 2000);
+    });
+  }
+</script>
+{% endblock %}

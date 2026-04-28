@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}Projects — Alex Mercer{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════ PAGE HERO ═══════════════════ -->
+<section class="page-hero py-6 mt-5">
+  <div class="container text-center">
+    <span class="section-tag" data-aos="fade-up">Portfolio</span>
+    <h1 class="page-title mt-2" data-aos="fade-up" data-aos-delay="100">
+      My <span class="text-primary-glow">Projects</span>
+    </h1>
+    <p class="page-sub mt-3" data-aos="fade-up" data-aos-delay="200">
+      A curated collection of work spanning web development, AI/ML, 
+      and creative technology — each built with purpose and passion.
+    </p>
+
+    <!-- Filter Buttons -->
+    <div class="filter-wrap mt-5" data-aos="fade-up" data-aos-delay="300">
+      {% for cat in ['all', 'web', 'ai', 'python', 'java'] %}
+      <button class="filter-btn {% if cat == 'all' %}active{% endif %}" data-filter="{{ cat }}">
+        {% if cat == 'all' %}🌐 All
+        {% elif cat == 'web' %}💻 Web
+        {% elif cat == 'ai' %}🤖 AI / ML
+        {% elif cat == 'python' %}🐍 Python
+        {% else %}☕ Java{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ PROJECTS GRID ═══════════════════ -->
+<section class="section-block py-5">
+  <div class="container">
+    <div class="row g-4" id="projectsGrid">
+      {% for project in projects %}
+      <div class="col-lg-4 col-md-6 project-grid-item" data-category="{{ project.category }}"
+           data-aos="fade-up" data-aos-delay="{{ loop.index0 % 3 * 100 }}">
+        <div class="project-card glass-card h-100" data-tilt data-tilt-max="8">
+
+          <!-- Project Image -->
+          <div class="project-img-wrap">
+            <div class="project-img-bg" style="
+              background: linear-gradient(135deg, 
+                {% if project.category == 'ai' %}#05e8fc15, #7c3aed30
+                {% elif project.category == 'web' %}#05e8fc15, #059bfc30
+                {% else %}#05e8fc15, #10b98130{% endif %});
+            ">
+              <svg width="100%" height="180" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+                <!-- Abstract decoration -->
+                <defs>
+                  <linearGradient id="imgGrad{{ project.id }}" x1="0%" y1="0%" x2="100%" y2="100%">
+                    {% if project.category == 'ai' %}
+                    <stop offset="0%" stop-color="#05e8fc" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.4"/>
+                    {% elif project.category == 'web' %}
+                    <stop offset="0%" stop-color="#05e8fc" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.4"/>
+                    {% else %}
+                    <stop offset="0%" stop-color="#05e8fc" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#10b981" stop-opacity="0.4"/>
+                    {% endif %}
+                  </linearGradient>
+                </defs>
+                <rect width="400" height="180" fill="url(#imgGrad{{ project.id }})"/>
+                <!-- Grid lines -->
+                {% for i in range(0, 400, 40) %}
+                <line x1="{{ i }}" y1="0" x2="{{ i }}" y2="180" stroke="#05e8fc" stroke-width="0.3" opacity="0.15"/>
+                {% endfor %}
+                {% for i in range(0, 180, 30) %}
+                <line x1="0" y1="{{ i }}" x2="400" y2="{{ i }}" stroke="#05e8fc" stroke-width="0.3" opacity="0.15"/>
+                {% endfor %}
+                <!-- Icon area -->
+                <circle cx="200" cy="80" r="45" fill="none" stroke="#05e8fc" stroke-width="0.8" opacity="0.4"/>
+                <circle cx="200" cy="80" r="30" fill="none" stroke="#05e8fc" stroke-width="0.5" opacity="0.3"/>
+                <text x="200" y="88" text-anchor="middle" fill="#05e8fc" font-family="Orbitron" font-size="22" opacity="0.8">
+                  {% if project.category == 'ai' %}🤖{% elif project.category == 'web' %}💻{% else %}🐍{% endif %}
+                </text>
+                <text x="200" y="150" text-anchor="middle" fill="#05e8fc" font-family="JetBrains Mono" font-size="11" opacity="0.5">{{ project.title }}</text>
+                <!-- Corner accents -->
+                <path d="M15,15 L35,15 L35,35" stroke="#05e8fc" stroke-width="1.5" fill="none" opacity="0.5"/>
+                <path d="M385,15 L365,15 L365,35" stroke="#05e8fc" stroke-width="1.5" fill="none" opacity="0.5"/>
+                <path d="M15,165 L35,165 L35,145" stroke="#05e8fc" stroke-width="1.5" fill="none" opacity="0.5"/>
+                <path d="M385,165 L365,165 L365,145" stroke="#05e8fc" stroke-width="1.5" fill="none" opacity="0.5"/>
+              </svg>
+            </div>
+            <div class="project-overlay">
+              <button class="btn-icon" onclick="openModal({{ project.id }})" title="View Details">
+                <i class="bi bi-eye-fill"></i>
+              </button>
+              <a href="{{ project.github }}" class="btn-icon" target="_blank" title="GitHub">
+                <i class="bi bi-github"></i>
+              </a>
+              <a href="{{ project.live }}" class="btn-icon" target="_blank" title="Live Demo">
+                <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Project Body -->
+          <div class="project-body p-4 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="project-cat-badge">{{ project.category.upper() }}</span>
+              {% if project.featured %}
+              <span class="featured-badge"><i class="bi bi-star-fill me-1"></i>Featured</span>
+              {% endif %}
+            </div>
+            <a href="{{ url_for('project_detail', slug=project.slug) }}" class="text-decoration-none"><h3 class="project-title">{{ project.title }}</h3></a>
+            <p class="project-desc flex-grow-1">{{ project.description[:120] }}...</p>
+            <div class="tech-stack d-flex flex-wrap gap-2 mt-3">
+              {% for t in project.tech[:4] %}
+              <span class="tech-pill">{{ t }}</span>
+              {% endfor %}
+              {% if project.tech|length > 4 %}
+              <span class="tech-pill more">+{{ project.tech|length - 4 }}</span>
+              {% endif %}
+            </div>
+
+            <a class="view-details-btn mt-3" href="{{ url_for('project_detail', slug=project.slug) }}" style="text-decoration: none;">
+              View Details <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- No results message -->
+    <div class="no-results text-center py-5 d-none" id="noResults">
+      <i class="bi bi-search" style="font-size: 3rem; color: var(--primary); opacity: 0.4;"></i>
+      <p class="mt-3" style="color: var(--light);">No projects found in this category.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ PROJECT MODALS ═══════════════════ -->
+{% for project in projects %}
+<div class="project-modal" id="modal{{ project.id }}">
+  <div class="modal-backdrop" onclick="closeModal({{ project.id }})"></div>
+  <div class="modal-glass">
+    <button class="modal-close-btn" onclick="closeModal({{ project.id }})">
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+    <div class="modal-header-area">
+      <span class="project-cat-badge">{{ project.category.upper() }}</span>
+      {% if project.featured %}
+      <span class="featured-badge ms-2"><i class="bi bi-star-fill me-1"></i>Featured</span>
+      {% endif %}
+      <h2 class="modal-title mt-2">{{ project.title }}</h2>
+    </div>
+
+    <div class="modal-body-area mt-3">
+      <p class="modal-long-desc">{{ project.long_desc }}</p>
+
+      <h5 class="mt-4 mb-3" style="color: var(--primary)">Tech Stack</h5>
+      <div class="d-flex flex-wrap gap-2">
+        {% for t in project.tech %}
+        <span class="tech-pill large">{{ t }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="modal-actions d-flex gap-3 mt-4 flex-wrap">
+        <a href="{{ project.github }}" class="btn-glow-primary" target="_blank">
+          <i class="bi bi-github me-2"></i>View on GitHub
+        </a>
+        <a href="{{ project.live }}" class="btn-glow-outline" target="_blank">
+          <i class="bi bi-box-arrow-up-right me-2"></i>Live Demo
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Project filter
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      const filter = this.dataset.filter;
+      const items = document.querySelectorAll('.project-grid-item');
+      let visible = 0;
+      items.forEach(item => {
+        const matches = filter === 'all' || item.dataset.category === filter;
+        item.style.display = matches ? '' : 'none';
+        if (matches) visible++;
+      });
+      document.getElementById('noResults').classList.toggle('d-none', visible > 0);
+    });
+  });
+
+  // Modal functions
+  function openModal(id) {
+    const modal = document.getElementById('modal' + id);
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    const modal = document.getElementById('modal' + id);
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.project-modal.active').forEach(m => m.classList.remove('active'));
+      document.body.style.overflow = '';
+    }
+  });
+</script>
+{% endblock %}

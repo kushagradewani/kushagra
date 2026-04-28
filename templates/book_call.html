@@ -1,0 +1,1280 @@
+{% extends "base.html" %}
+{% block title %}Book a Call — Alex Mercer{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ══════════════════════════════════════════
+   BOOK A CALL PAGE STYLES
+══════════════════════════════════════════ */
+    .container .row{
+        padding-top: 30px;
+    }
+
+    /* ── Call type cards ── */
+    .call-type-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: .85rem;
+    }
+
+    @media (max-width:767px) {
+        .call-type-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .call-type-card {
+        position: relative;
+        cursor: pointer;
+        background: rgba(5, 232, 252, .03);
+        border: 1.5px solid rgba(5, 232, 252, .15);
+        border-radius: 14px;
+        padding: 1.3rem 1rem;
+        text-align: center;
+        transition: all .25s;
+        user-select: none;
+    }
+
+    .call-type-card:hover {
+        border-color: rgba(5, 232, 252, .45);
+        background: rgba(5, 232, 252, .07);
+        transform: translateY(-3px);
+    }
+
+    .call-type-card.selected {
+        border-color: var(--primary);
+        background: rgba(5, 232, 252, .1);
+        box-shadow: 0 0 22px rgba(5, 232, 252, .25);
+    }
+
+    .call-type-card input[type=radio] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .ct-icon {
+        font-size: 2rem;
+        margin-bottom: .6rem;
+        display: block;
+    }
+
+    .ct-title {
+        font-family: var(--font-display);
+        font-size: .88rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .ct-dur {
+        font-family: var(--font-mono);
+        font-size: .7rem;
+        color: var(--primary);
+        margin-top: .25rem;
+    }
+
+    .ct-desc {
+        font-size: .76rem;
+        color: var(--light);
+        margin-top: .35rem;
+        line-height: 1.4;
+    }
+
+    .ct-badge {
+        position: absolute;
+        top: -.6rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, var(--primary), #0ab5c8);
+        color: #000;
+        font-family: var(--font-mono);
+        font-size: .62rem;
+        font-weight: 700;
+        padding: .15rem .6rem;
+        border-radius: 10px;
+        white-space: nowrap;
+    }
+
+    /* ── Mini calendar ── */
+    .mini-cal {
+        background: rgba(5, 232, 252, .03);
+        border: 1px solid rgba(5, 232, 252, .12);
+        border-radius: 14px;
+        padding: 1.2rem;
+    }
+
+    .cal-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .cal-nav-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(5, 232, 252, .08);
+        border: 1px solid rgba(5, 232, 252, .2);
+        color: var(--primary);
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .9rem;
+    }
+
+    .cal-nav-btn:hover {
+        background: rgba(5, 232, 252, .18);
+    }
+
+    .cal-month-label {
+        font-family: var(--font-display);
+        font-size: .92rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .cal-days-header {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        text-align: center;
+        margin-bottom: .5rem;
+    }
+
+    .cal-days-header span {
+        font-family: var(--font-mono);
+        font-size: .65rem;
+        color: var(--light);
+        padding: .3rem 0;
+    }
+
+    .cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 3px;
+    }
+
+    .cal-day {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: .8rem;
+        font-family: var(--font-mono);
+        cursor: pointer;
+        transition: all .2s;
+        color: var(--text-secondary);
+        border: 1px solid transparent;
+    }
+
+    .cal-day:hover:not(.cal-empty):not(.cal-past) {
+        background: rgba(5, 232, 252, .1);
+        border-color: rgba(5, 232, 252, .3);
+        color: var(--primary);
+    }
+
+    .cal-day.cal-empty {
+        cursor: default;
+    }
+
+    .cal-day.cal-past {
+        opacity: .25;
+        cursor: not-allowed;
+    }
+
+    .cal-day.cal-today {
+        color: var(--primary);
+        font-weight: 700;
+        border-color: rgba(5, 232, 252, .4);
+    }
+
+    .cal-day.cal-selected {
+        background: var(--primary);
+        color: #000 !important;
+        font-weight: 800;
+        box-shadow: 0 0 14px rgba(5, 232, 252, .5);
+        border-color: var(--primary);
+    }
+
+    .cal-day.cal-weekend {
+        color: var(--light);
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    /* ── Time slot grid ── */
+    .time-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: .55rem;
+    }
+
+    @media (max-width:480px) {
+        .time-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .time-slot {
+        padding: .5rem .3rem;
+        text-align: center;
+        border-radius: 9px;
+        border: 1px solid rgba(5, 232, 252, .15);
+        background: rgba(5, 232, 252, .04);
+        font-family: var(--font-mono);
+        font-size: .75rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all .2s;
+    }
+
+    .time-slot:hover:not(.slot-taken) {
+        background: rgba(5, 232, 252, .12);
+        border-color: rgba(5, 232, 252, .4);
+        color: var(--primary);
+    }
+
+    .time-slot.slot-selected {
+        background: rgba(5, 232, 252, .15);
+        border-color: var(--primary);
+        color: var(--primary);
+        font-weight: 700;
+        box-shadow: 0 0 10px rgba(5, 232, 252, .2);
+    }
+
+    .time-slot.slot-taken {
+        opacity: .3;
+        cursor: not-allowed;
+        text-decoration: line-through;
+    }
+
+    /* ── Booking summary card ── */
+    .summary-card {
+        background: rgba(5, 232, 252, .04);
+        border: 1px solid rgba(5, 232, 252, .18);
+        border-radius: 14px;
+        padding: 1.4rem;
+    }
+
+    .summary-row {
+        display: flex;
+        align-items: flex-start;
+        gap: .75rem;
+        padding: .65rem 0;
+        border-bottom: 1px solid rgba(5, 232, 252, .07);
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .summary-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: rgba(5, 232, 252, .1);
+        border: 1px solid rgba(5, 232, 252, .2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: .9rem;
+        flex-shrink: 0;
+    }
+
+    .summary-label {
+        font-family: var(--font-mono);
+        font-size: .68rem;
+        color: var(--light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .summary-value {
+        font-size: .88rem;
+        color: var(--text-primary);
+        font-weight: 600;
+        margin-top: .1rem;
+        min-height: 1.2rem;
+    }
+
+    /* ── Topic chips ── */
+    .topic-chip-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .topic-chip {
+        padding: .35rem .9rem;
+        border-radius: 20px;
+        border: 1px solid rgba(5, 232, 252, .18);
+        background: rgba(5, 232, 252, .04);
+        font-size: .8rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all .2s;
+        user-select: none;
+    }
+
+    .topic-chip:hover {
+        border-color: rgba(5, 232, 252, .4);
+        color: var(--primary);
+    }
+
+    .topic-chip.chip-selected {
+        border-color: var(--primary);
+        background: rgba(5, 232, 252, .12);
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    /* ── Timezone select ── */
+    .tz-select {
+        width: 100%;
+        background: rgba(5, 232, 252, .04);
+        border: 1px solid rgba(5, 232, 252, .18);
+        border-radius: 10px;
+        padding: .6rem 1rem;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: .82rem;
+        outline: none;
+        appearance: none;
+        transition: border-color .2s;
+        cursor: pointer;
+    }
+
+    .tz-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(5, 232, 252, .1);
+    }
+
+    .tz-wrap {
+        position: relative;
+    }
+
+    .tz-wrap::after {
+        content: '\F282';
+        font-family: 'bootstrap-icons';
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary);
+        pointer-events: none;
+    }
+
+    /* ── Availability indicator ── */
+    .avail-strip {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .avail-item {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        font-family: var(--font-mono);
+        font-size: .72rem;
+        color: var(--light);
+    }
+
+    .avail-dot-green {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 6px #10b981;
+    }
+
+    .avail-dot-red {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ef4444;
+        box-shadow: 0 0 6px #ef4444;
+    }
+
+    .avail-dot-grey {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #6C7293;
+    }
+
+    /* ── Why book section ── */
+    .why-card {
+        transition: all .25s;
+    }
+
+    .why-icon-wrap {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background: rgba(5, 232, 252, .08);
+        border: 1px solid rgba(5, 232, 252, .2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all .25s;
+    }
+
+    .why-card:hover .why-icon-wrap {
+        background: rgba(5, 232, 252, .16);
+        box-shadow: 0 0 18px rgba(5, 232, 252, .25);
+        transform: scale(1.08);
+    }
+
+    .why-title {
+        font-family: var(--font-display);
+        font-size: .95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-top: .75rem;
+    }
+
+    .why-desc {
+        font-size: .84rem;
+        color: var(--text-secondary);
+        margin-top: .35rem;
+        line-height: 1.6;
+    }
+
+    /* ── Host card ── */
+    .host-card {
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+    }
+
+    .host-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), #0ab5c8);
+        color: #000;
+        font-family: var(--font-display);
+        font-size: 1.4rem;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--primary);
+        box-shadow: 0 0 20px rgba(5, 232, 252, .4);
+        flex-shrink: 0;
+    }
+
+    .host-name {
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    .host-role {
+        font-size: .82rem;
+        color: var(--primary);
+        margin-top: .2rem;
+    }
+
+    .host-rating {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        margin-top: .4rem;
+        font-family: var(--font-mono);
+        font-size: .72rem;
+        color: #f59e0b;
+    }
+
+    /* ── Step indicators ── */
+    .booking-steps {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        row-gap: .5rem;
+    }
+
+    .step-item {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(5, 232, 252, .3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: .72rem;
+        font-weight: 700;
+        color: var(--light);
+        transition: all .3s;
+    }
+
+    .step-num.active {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: #000;
+        box-shadow: 0 0 12px rgba(5, 232, 252, .4);
+    }
+
+    .step-num.done {
+        border-color: #10b981;
+        background: #10b981;
+        color: #000;
+    }
+
+    .step-label {
+        font-family: var(--font-mono);
+        font-size: .7rem;
+        color: var(--light);
+        white-space: nowrap;
+    }
+
+    .step-label.active {
+        color: var(--primary);
+    }
+
+    .step-sep {
+        width: 30px;
+        height: 1px;
+        background: rgba(5, 232, 252, .18);
+        margin: 0 .25rem;
+        flex-shrink: 0;
+    }
+
+    /* ── Section heading inside form ── */
+    .form-sec-heading {
+        font-family: var(--font-display);
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--primary);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding-bottom: .6rem;
+        border-bottom: 1px solid rgba(5, 232, 252, .15);
+        margin-bottom: 1.1rem;
+    }
+
+    .form-sec-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--primary);
+        box-shadow: 0 0 6px var(--primary);
+        flex-shrink: 0;
+    }
+
+    /* ── Confirm button ── */
+    .confirm-btn {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, var(--primary), #0ab5c8);
+        color: #000;
+        font-weight: 800;
+        font-size: 1rem;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all .3s;
+        font-family: var(--font-display);
+        letter-spacing: .5px;
+        box-shadow: 0 6px 24px rgba(5, 232, 252, .4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .6rem;
+    }
+
+    .confirm-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 36px rgba(5, 232, 252, .6);
+    }
+
+    .confirm-btn:active {
+        transform: translateY(0);
+    }
+
+    /* ── Timezone clock ── */
+    .live-clock {
+        font-family: var(--font-mono);
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary);
+        text-shadow: 0 0 12px rgba(5, 232, 252, .5);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════ PAGE HERO ══════════════ -->
+<section class="page-hero py-5 mt-5">
+    <div class="container">
+        <div class="row align-items-center g-4">
+
+            <!-- Left: heading -->
+            <div class="col-lg-7" data-aos="fade-right">
+                <span class="section-tag"><i class="bi bi-calendar2-check-fill me-1"></i>Schedule</span>
+                <h1 class="page-title mt-2">
+                    Book a <span class="text-primary-glow">Call</span>
+                </h1>
+                <p class="page-sub mt-3">
+                    Let's connect! Whether you have a project idea, need consulting,
+                    or just want to chat about tech — pick a time and let's make it happen.
+                </p>
+
+                <!-- Avail status -->
+                <div class="glass-card p-3 mt-4 d-inline-flex align-items-center gap-3 flex-wrap">
+                    <div class="avail-item"><span class="avail-dot-green"></span>Available Mon – Fri</div>
+                    <div class="avail-item"><span class="avail-dot-green"></span>9 AM – 6 PM PST</div>
+                    <div class="avail-item"><span class="avail-dot-red"></span>Weekends Closed</div>
+                    <div class="avail-item"><span class="avail-dot-grey"></span>~24 hr response</div>
+                </div>
+            </div>
+
+            <!-- Right: host card -->
+            <div class="col-lg-5" data-aos="fade-left" data-aos-delay="150">
+                <div class="glass-card p-4">
+                    <!-- Host -->
+                    <div class="host-card mb-4">
+                        <div class="host-avatar">AM</div>
+                        <div>
+                            <div class="host-name">Alex Mercer</div>
+                            <div class="host-role">Full-Stack Developer · Creative Technologist</div>
+                            <div class="host-rating">
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <span style="color:var(--light);margin-left:.2rem">5.0 · 94 calls</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Stats row -->
+                    <div class="row g-3 text-center">
+                        {% for val, lbl in [('6+','Years Exp'),('48','Projects'),('32','Clients'),('94','Calls Done')]
+                        %}
+                        <div class="col-3">
+                            <div
+                                style="font-family:var(--font-display);font-size:1.2rem;font-weight:900;color:var(--primary)">
+                                {{ val }}</div>
+                            <div
+                                style="font-family:var(--font-mono);font-size:.62rem;color:var(--light);margin-top:.1rem">
+                                {{ lbl }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <!-- Live time -->
+                    <div class="d-flex align-items-center justify-content-between mt-3 pt-3"
+                        style="border-top:1px solid rgba(5,232,252,.1)">
+                        <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--light)"><i
+                                class="bi bi-geo-alt-fill me-1" style="color:var(--primary)"></i>San Francisco,
+                            CA</span>
+                        <div>
+                            <span style="font-family:var(--font-mono);font-size:.7rem;color:var(--light)">Local time:
+                            </span>
+                            <span class="live-clock" id="liveClock">--:--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════ WHY BOOK ══════════════ -->
+<section class="section-block py-4">
+    <div class="container">
+        <div class="row g-3">
+            {% for icon, title, desc in [
+            ('🎯','Focused Session','Every call is structured for maximum value — no fluff, no filler.'),
+            ('⚡','Fast Decisions','Walk away with clarity, a plan, and next steps ready to execute.'),
+            ('🔒','Confidential','Everything discussed stays between us. NDA available on request.'),
+            ('🌍','Remote-Friendly','Zoom, Meet, Teams — your platform, your comfort.'),
+            ] %}
+            <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 60 }}">
+                <div class="why-card glass-card p-3 h-100 text-center">
+                    <div class="why-icon-wrap mx-auto">{{ icon }}</div>
+                    <div class="why-title">{{ title }}</div>
+                    <div class="why-desc">{{ desc }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════ BOOKING FORM ══════════════ -->
+<section class="section-block py-4 pb-6">
+    <div class="container">
+
+        <!-- Step indicator -->
+        <div class="booking-steps mb-4" data-aos="fade-up" id="stepBar">
+            {% for n, lbl in [(1,'Call Type'),(2,'Pick Date'),(3,'Pick Time'),(4,'Your Info'),(5,'Confirm')] %}
+            <div class="step-item">
+                <div class="step-num {% if loop.first %}active{% endif %}" id="stepNum{{ n }}">
+                    <span id="stepInner{{ n }}">{{ n }}</span>
+                </div>
+                <span class="step-label {% if loop.first %}active{% endif %}" id="stepLbl{{ n }}">{{ lbl }}</span>
+            </div>
+            {% if not loop.last %}<div class="step-sep"></div>{% endif %}
+            {% endfor %}
+        </div>
+
+        <form method="POST" action="{{ url_for('book_call') }}" id="bookingForm" novalidate>
+
+            <div class="row g-4">
+
+                <!-- ═══ LEFT: FORM STEPS ═══ -->
+                <div class="col-lg-8">
+
+                    <!-- ── STEP 1: Call Type ── -->
+                    <div class="glass-card p-4 mb-4 form-step" id="step1Card" data-aos="fade-up">
+                        <div class="form-sec-heading"><span class="form-sec-dot"></span>Step 1 — Choose Call Type</div>
+
+                        <div class="call-type-grid">
+                            {% for icon, title, dur, desc, badge, val in [
+                            ('☕','Quick Chat','15 minutes','Got a quick question or just want to say hi? Let\'s
+                            talk.','FREE','quick-chat'),
+                            ('🎯','Discovery Call','30 minutes','Explore your project idea, goals, and see if we\'re a
+                            great fit.','POPULAR','discovery'),
+                            ('🛠️','Deep Dive','60 minutes','Full technical consultation, architecture review, or
+                            strategy session.','PREMIUM','deep-dive'),
+                            ] %}
+                            <label class="call-type-card {% if val == 'discovery' %}selected{% endif %}">
+                                <input type="radio" name="call_type" value="{{ val }}" {% if val=='discovery'
+                                    %}checked{% endif %} onchange="selectCallType(this)" />
+                                {% if badge %}<span class="ct-badge">{{ badge }}</span>{% endif %}
+                                <span class="ct-icon">{{ icon }}</span>
+                                <div class="ct-title">{{ title }}</div>
+                                <div class="ct-dur"><i class="bi bi-clock me-1"></i>{{ dur }}</div>
+                                <div class="ct-desc">{{ desc }}</div>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- ── STEP 2: Calendar ── -->
+                    <div class="glass-card p-4 mb-4 form-step" id="step2Card" data-aos="fade-up">
+                        <div class="form-sec-heading"><span class="form-sec-dot"></span>Step 2 — Pick a Date</div>
+
+                        <div class="mini-cal" id="miniCal">
+                            <!-- nav -->
+                            <div class="cal-nav">
+                                <button type="button" class="cal-nav-btn" id="prevMonth" onclick="changeMonth(-1)"><i
+                                        class="bi bi-chevron-left"></i></button>
+                                <span class="cal-month-label" id="calMonthLabel"></span>
+                                <button type="button" class="cal-nav-btn" id="nextMonth" onclick="changeMonth(1)"><i
+                                        class="bi bi-chevron-right"></i></button>
+                            </div>
+                            <!-- day headers -->
+                            <div class="cal-days-header">
+                                {% for d in ['SUN','MON','TUE','WED','THU','FRI','SAT'] %}
+                                <span>{{ d }}</span>
+                                {% endfor %}
+                            </div>
+                            <!-- day grid -->
+                            <div class="cal-grid" id="calGrid"></div>
+                        </div>
+
+                        <!-- Hidden input for selected date -->
+                        <input type="hidden" name="date" id="selectedDate" />
+                        <div class="mt-3" id="selectedDateDisplay"
+                            style="font-family:var(--font-mono);font-size:.82rem;color:var(--light);min-height:1.5rem">
+                        </div>
+                    </div>
+
+                    <!-- ── STEP 3: Time Slots ── -->
+                    <div class="glass-card p-4 mb-4 form-step" id="step3Card" data-aos="fade-up">
+                        <div class="form-sec-heading"><span class="form-sec-dot"></span>Step 3 — Pick a Time</div>
+
+                        <!-- Timezone -->
+                        <div class="tz-wrap mb-3">
+                            <select class="tz-select" id="tzSelect" onchange="renderTimeSlots()">
+                                <option value="PST" selected>Pacific Time (PST / UTC-8)</option>
+                                <option value="MST">Mountain Time (MST / UTC-7)</option>
+                                <option value="CST">Central Time (CST / UTC-6)</option>
+                                <option value="EST">Eastern Time (EST / UTC-5)</option>
+                                <option value="GMT">Greenwich Mean Time (GMT / UTC+0)</option>
+                                <option value="CET">Central European Time (CET / UTC+1)</option>
+                                <option value="IST">India Standard Time (IST / UTC+5:30)</option>
+                                <option value="SGT">Singapore Time (SGT / UTC+8)</option>
+                                <option value="JST">Japan Standard Time (JST / UTC+9)</option>
+                                <option value="AEDT">Australia Eastern (AEDT / UTC+11)</option>
+                            </select>
+                        </div>
+
+                        <!-- AM -->
+                        <p
+                            style="font-family:var(--font-mono);font-size:.72rem;color:var(--light);margin-bottom:.5rem;letter-spacing:1px">
+                            🌅 MORNING</p>
+                        <div class="time-grid mb-3" id="amSlots"></div>
+
+                        <!-- PM -->
+                        <p
+                            style="font-family:var(--font-mono);font-size:.72rem;color:var(--light);margin-bottom:.5rem;letter-spacing:1px">
+                            🌇 AFTERNOON</p>
+                        <div class="time-grid" id="pmSlots"></div>
+
+                        <input type="hidden" name="time" id="selectedTime" />
+                        <div class="mt-3" id="selectedTimeDisplay"
+                            style="font-family:var(--font-mono);font-size:.82rem;color:var(--light);min-height:1.5rem">
+                        </div>
+                    </div>
+
+                    <!-- ── STEP 4: Your Info ── -->
+                    <div class="glass-card p-4 mb-4 form-step" id="step4Card" data-aos="fade-up">
+                        <div class="form-sec-heading"><span class="form-sec-dot"></span>Step 4 — Your Details</div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="float-label-wrap">
+                                    <input type="text" name="name" id="nameInput" class="float-input" placeholder=" "
+                                        required />
+                                    <label for="nameInput" class="float-label">Full Name *</label>
+                                    <i class="bi bi-person float-icon"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="float-label-wrap">
+                                    <input type="email" name="email" id="emailInput" class="float-input" placeholder=" "
+                                        required />
+                                    <label for="emailInput" class="float-label">Email Address *</label>
+                                    <i class="bi bi-envelope float-icon"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="float-label-wrap">
+                                    <input type="text" name="company" class="float-input" placeholder=" " />
+                                    <label class="float-label">Company / Project</label>
+                                    <i class="bi bi-building float-icon"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="float-label-wrap">
+                                    <input type="url" name="website" class="float-input" placeholder=" " />
+                                    <label class="float-label">Website (optional)</label>
+                                    <i class="bi bi-globe float-icon"></i>
+                                </div>
+                            </div>
+
+                            <!-- Topics -->
+                            <div class="col-12">
+                                <p
+                                    style="font-family:var(--font-mono);font-size:.72rem;color:var(--light);margin-bottom:.6rem;letter-spacing:1px">
+                                    WHAT WOULD YOU LIKE TO DISCUSS?</p>
+                                <div class="topic-chip-wrap" id="topicChips">
+                                    {% for t in ['Web Development','UI/UX Design','AI & Machine Learning','Career
+                                    Advice','Code Review','System Architecture','Freelance Project','Just Saying Hi 👋']
+                                    %}
+                                    <span class="topic-chip" onclick="toggleTopic(this,'{{ t }}')">{{ t }}</span>
+                                    {% endfor %}
+                                </div>
+                                <input type="hidden" name="topic" id="topicInput" />
+                            </div>
+
+                            <div class="col-12">
+                                <div class="float-label-wrap">
+                                    <textarea name="message" class="float-input float-textarea" placeholder=" "
+                                        rows="4"></textarea>
+                                    <label class="float-label">Anything else I should know? (optional)</label>
+                                    <i class="bi bi-pencil-square float-icon"></i>
+                                </div>
+                            </div>
+
+                            <!-- Platform preference -->
+                            <div class="col-12">
+                                <p
+                                    style="font-family:var(--font-mono);font-size:.72rem;color:var(--light);margin-bottom:.6rem;letter-spacing:1px">
+                                    PREFERRED PLATFORM</p>
+                                <div class="d-flex flex-wrap gap-2" id="platformChips">
+                                    {% for p in ['Google Meet','Zoom','Microsoft Teams','Discord','Phone Call'] %}
+                                    <span class="topic-chip {% if loop.first %}chip-selected{% endif %}"
+                                        onclick="toggleSingle(this,'{{ p }}','platformChips','platformInput')">
+                                        {% if p == 'Google Meet' %}📹{% elif p == 'Zoom' %}💻{% elif p == 'Microsoft
+                                        Teams' %}🟦{% elif p == 'Discord' %}🎮{% else %}📞{% endif %}
+                                        {{ p }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                                <input type="hidden" name="platform" id="platformInput" value="Google Meet" />
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /col-lg-8 -->
+
+                <!-- ═══ RIGHT: SUMMARY + CONFIRM ═══ -->
+                <div class="col-lg-4">
+                    <div class="sticky-top" style="top:88px">
+
+                        <!-- Summary -->
+                        <div class="glass-card p-4 mb-4" data-aos="fade-left">
+                            <h5
+                                style="font-family:var(--font-display);font-size:.9rem;font-weight:700;color:var(--primary);margin-bottom:1rem">
+                                <i class="bi bi-clipboard2-check-fill me-2"></i>Booking Summary
+                            </h5>
+
+                            <div class="summary-card">
+                                <div class="summary-row">
+                                    <div class="summary-icon"><i class="bi bi-telephone-fill"></i></div>
+                                    <div>
+                                        <div class="summary-label">Call Type</div>
+                                        <div class="summary-value" id="sumCallType">Discovery Call · 30 min</div>
+                                    </div>
+                                </div>
+                                <div class="summary-row">
+                                    <div class="summary-icon"><i class="bi bi-calendar3"></i></div>
+                                    <div>
+                                        <div class="summary-label">Date</div>
+                                        <div class="summary-value" id="sumDate" style="color:var(--light)">Not selected
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="summary-row">
+                                    <div class="summary-icon"><i class="bi bi-clock-fill"></i></div>
+                                    <div>
+                                        <div class="summary-label">Time</div>
+                                        <div class="summary-value" id="sumTime" style="color:var(--light)">Not selected
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="summary-row">
+                                    <div class="summary-icon"><i class="bi bi-camera-video-fill"></i></div>
+                                    <div>
+                                        <div class="summary-label">Platform</div>
+                                        <div class="summary-value" id="sumPlatform">Google Meet</div>
+                                    </div>
+                                </div>
+                                <div class="summary-row">
+                                    <div class="summary-icon"><i class="bi bi-tag-fill"></i></div>
+                                    <div>
+                                        <div class="summary-label">Topics</div>
+                                        <div class="summary-value" id="sumTopics"
+                                            style="color:var(--light);font-size:.78rem">None selected</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confirm button -->
+                        <button type="submit" class="confirm-btn" id="confirmBtn">
+                            <i class="bi bi-calendar2-check-fill" style="font-size:1.1rem"></i>
+                            Confirm Booking
+                        </button>
+
+                        <!-- Guarantee note -->
+                        <div class="mt-3 text-center">
+                            <p style="font-family:var(--font-mono);font-size:.72rem;color:var(--light);line-height:1.6">
+                                <i class="bi bi-shield-check-fill me-1" style="color:#10b981"></i>
+                                Free to reschedule up to 2h before · No-show? We'll find another time.
+                            </p>
+                        </div>
+
+                        <!-- Response time -->
+                        <div class="glass-card p-3 mt-3 text-center">
+                            <div style="font-family:var(--font-mono);font-size:.72rem;color:var(--light)">
+                                <i class="bi bi-lightning-charge-fill me-1" style="color:var(--primary)"></i>
+                                Confirmation email sent within <strong style="color:var(--primary)">5 minutes</strong>
+                            </div>
+                        </div>
+
+                    </div>
+                </div><!-- /col-lg-4 -->
+
+            </div><!-- /row -->
+        </form>
+    </div>
+</section>
+
+<!-- ══════════════ FAQ ══════════════ -->
+<section class="section-block py-5 pb-6">
+    <div class="container">
+        <div class="section-header text-center mb-5" data-aos="fade-up">
+            <span class="section-tag">Got Questions?</span>
+            <h2 class="section-title mt-2">Frequently <span class="text-primary-glow">Asked</span></h2>
+        </div>
+        <div class="row g-3 justify-content-center">
+            {% for q, a in [
+            ('Is the call really free?', 'Yes! Quick Chat (15 min) and Discovery Call (30 min) are completely free. The
+            Deep Dive (60 min) may be billed depending on scope — we\'ll discuss upfront.'),
+            ('What happens after I book?', 'You\'ll receive a confirmation email with a calendar invite and video call
+            link within 5 minutes of booking.'),
+            ('Can I reschedule?', 'Absolutely. Reschedule or cancel anytime up to 2 hours before your slot — just use
+            the link in your confirmation email.'),
+            ('What time zone are you in?', 'I\'m based in San Francisco, CA (PST/UTC-8). The time picker adjusts
+            automatically to your selected timezone.'),
+            ('What should I prepare?', 'Nothing formal needed! For project calls, having a brief description of your
+            goals helps. For Deep Dives, any relevant docs or code are welcome.'),
+            ('Do you sign NDAs?', 'Yes. For sensitive project discussions, I\'m happy to sign an NDA before the call.
+            Just mention it when booking.'),
+            ] %}
+            <div class="col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index0 % 2 * 100 }}">
+                <div class="glass-card p-4 h-100">
+                    <h5
+                        style="font-family:var(--font-display);font-size:.92rem;font-weight:700;color:var(--text-primary);margin-bottom:.6rem">
+                        <i class="bi bi-question-circle-fill me-2" style="color:var(--primary)"></i>{{ q }}
+                    </h5>
+                    <p style="font-size:.86rem;color:var(--text-secondary);margin:0;line-height:1.7">{{ a }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // ── Live SF clock ──────────────────────────────────────────────
+    function updateClock() {
+        const now = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', hour12: true });
+        const el = document.getElementById('liveClock');
+        if (el) el.textContent = now;
+    }
+    updateClock(); setInterval(updateClock, 1000);
+
+    // ── Calendar ───────────────────────────────────────────────────
+    let calYear, calMonth;
+    const today = new Date();
+    calYear = today.getFullYear();
+    calMonth = today.getMonth();
+
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    // Simulate booked dates (sat, sun + a few random)
+    const bookedDates = new Set();
+
+    function renderCal() {
+        document.getElementById('calMonthLabel').textContent = `${MONTHS[calMonth]} ${calYear}`;
+        const grid = document.getElementById('calGrid');
+        grid.innerHTML = '';
+
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+        // Empty cells
+        for (let i = 0; i < firstDay; i++) {
+            const el = document.createElement('div');
+            el.className = 'cal-day cal-empty'; grid.appendChild(el);
+        }
+
+        const sel = document.getElementById('selectedDate').value;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const el = document.createElement('div');
+            el.className = 'cal-day';
+            el.textContent = d;
+
+            const date = new Date(calYear, calMonth, d);
+            const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const dow = date.getDay();
+            const isPast = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            const isToday = dateStr === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            const isWeekend = dow === 0 || dow === 6;
+
+            if (isToday) el.classList.add('cal-today');
+            if (isPast) { el.classList.add('cal-past'); }
+            else if (isWeekend) { el.classList.add('cal-weekend'); }
+            else {
+                if (sel === dateStr) el.classList.add('cal-selected');
+                el.addEventListener('click', () => selectDate(dateStr, d, dow));
+            }
+            grid.appendChild(el);
+        }
+    }
+
+    function changeMonth(dir) {
+        calMonth += dir;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        const now = new Date();
+        if (calYear < now.getFullYear() || (calYear === now.getFullYear() && calMonth < now.getMonth())) {
+            calMonth = now.getMonth(); calYear = now.getFullYear();
+        }
+        renderCal();
+    }
+
+    function selectDate(dateStr, d, dow) {
+        document.getElementById('selectedDate').value = dateStr;
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const display = `${dayNames[dow]}, ${MONTHS[calMonth]} ${d}, ${calYear}`;
+        document.getElementById('selectedDateDisplay').innerHTML =
+            `<i class="bi bi-check-circle-fill me-1" style="color:#10b981"></i> Selected: <strong style="color:var(--primary)">${display}</strong>`;
+        document.getElementById('sumDate').textContent = display;
+        document.getElementById('sumDate').style.color = 'var(--text-primary)';
+        renderCal();
+        renderTimeSlots();
+        updateSteps();
+    }
+
+    // ── Time slots ─────────────────────────────────────────────────
+    const TAKEN_SLOTS = ['9:00 AM', '11:30 AM', '2:00 PM', '4:30 PM'];
+
+    function renderTimeSlots() {
+        const amTimes = ['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM'];
+        const pmTimes = ['12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM'];
+        const tz = document.getElementById('tzSelect').value;
+
+        const selTime = document.getElementById('selectedTime').value;
+
+        function buildSlots(container, times) {
+            container.innerHTML = '';
+            times.forEach(t => {
+                const el = document.createElement('div');
+                el.className = 'time-slot';
+                el.textContent = t;
+                if (TAKEN_SLOTS.includes(t)) {
+                    el.classList.add('slot-taken');
+                    el.title = 'Already booked';
+                } else {
+                    if (selTime === t) el.classList.add('slot-selected');
+                    el.addEventListener('click', () => selectTime(t));
+                }
+                container.appendChild(el);
+            });
+        }
+
+        buildSlots(document.getElementById('amSlots'), amTimes);
+        buildSlots(document.getElementById('pmSlots'), pmTimes);
+    }
+
+    function selectTime(t) {
+        document.getElementById('selectedTime').value = t;
+        const tz = document.getElementById('tzSelect').value;
+        const display = `${t} ${tz}`;
+        document.getElementById('selectedTimeDisplay').innerHTML =
+            `<i class="bi bi-check-circle-fill me-1" style="color:#10b981"></i> Selected: <strong style="color:var(--primary)">${display}</strong>`;
+        document.getElementById('sumTime').textContent = display;
+        document.getElementById('sumTime').style.color = 'var(--text-primary)';
+        renderTimeSlots();
+        updateSteps();
+    }
+
+    // ── Call type ──────────────────────────────────────────────────
+    const ctMeta = {
+        'quick-chat': 'Quick Chat · 15 min',
+        'discovery': 'Discovery Call · 30 min',
+        'deep-dive': 'Deep Dive · 60 min',
+    };
+    function selectCallType(radio) {
+        document.querySelectorAll('.call-type-card').forEach(c => c.classList.remove('selected'));
+        radio.closest('.call-type-card').classList.add('selected');
+        document.getElementById('sumCallType').textContent = ctMeta[radio.value] || radio.value;
+        updateSteps();
+    }
+
+    // ── Topic chips ────────────────────────────────────────────────
+    const selectedTopics = new Set();
+    function toggleTopic(el, topic) {
+        if (selectedTopics.has(topic)) { selectedTopics.delete(topic); el.classList.remove('chip-selected'); }
+        else { selectedTopics.add(topic); el.classList.add('chip-selected'); }
+        document.getElementById('topicInput').value = [...selectedTopics].join(', ');
+        const disp = selectedTopics.size ? [...selectedTopics].join(' · ') : 'None selected';
+        document.getElementById('sumTopics').textContent = disp;
+        document.getElementById('sumTopics').style.color = selectedTopics.size ? 'var(--text-primary)' : 'var(--light)';
+        updateSteps();
+    }
+
+    // ── Platform chips ─────────────────────────────────────────────
+    function toggleSingle(el, val, containerId, inputId) {
+        document.querySelectorAll(`#${containerId} .topic-chip`).forEach(c => c.classList.remove('chip-selected'));
+        el.classList.add('chip-selected');
+        document.getElementById(inputId).value = val;
+        document.getElementById('sumPlatform').textContent = val;
+        updateSteps();
+    }
+
+    // ── Step progress ──────────────────────────────────────────────
+    function updateSteps() {
+        const hasType = !!document.querySelector('.call-type-card.selected');
+        const hasDate = !!document.getElementById('selectedDate').value;
+        const hasTime = !!document.getElementById('selectedTime').value;
+        const hasName = !!document.getElementById('nameInput').value.trim();
+        const states = [hasType, hasDate, hasTime, hasName, hasDate && hasTime && hasName];
+
+        states.forEach((done, i) => {
+            const n = i + 1;
+            const num = document.getElementById(`stepNum${n}`);
+            const lbl = document.getElementById(`stepLbl${n}`);
+            const inner = document.getElementById(`stepInner${n}`);
+            num.classList.remove('active', 'done');
+            lbl.classList.remove('active');
+            if (done && i < 4) {
+                num.classList.add('done');
+                if (inner) inner.innerHTML = '<i class="bi bi-check-lg"></i>';
+            } else if (!done && (!states[i - 1] || i === 0)) {
+                num.classList.add('active');
+                lbl.classList.add('active');
+                if (inner) inner.textContent = n;
+            } else {
+                if (inner) inner.textContent = n;
+            }
+        });
+    }
+
+    // ── Confirm button animation ───────────────────────────────────
+    document.getElementById('bookingForm').addEventListener('submit', function (e) {
+        const name = document.getElementById('nameInput').value.trim();
+        const email = document.getElementById('emailInput').value.trim();
+        const date = document.getElementById('selectedDate').value;
+        const time = document.getElementById('selectedTime').value;
+
+        if (!name || !email || !date || !time) {
+            e.preventDefault();
+            let msg = [];
+            if (!date) msg.push('a date');
+            if (!time) msg.push('a time');
+            if (!name) msg.push('your name');
+            if (!email) msg.push('your email');
+            // Simple shake + highlight
+            msg.forEach(m => {
+                if (m === 'your name') { document.getElementById('nameInput').style.borderColor = '#ef4444'; setTimeout(() => document.getElementById('nameInput').style.borderColor = '', 2000); }
+                if (m === 'your email') { document.getElementById('emailInput').style.borderColor = '#ef4444'; setTimeout(() => document.getElementById('emailInput').style.borderColor = '', 2000); }
+            });
+            const btn = document.getElementById('confirmBtn');
+            btn.style.background = '#ef444488';
+            btn.innerHTML = `<i class="bi bi-exclamation-triangle-fill"></i> Please select ${msg.join(', ')}`;
+            setTimeout(() => {
+                btn.style.background = '';
+                btn.innerHTML = '<i class="bi bi-calendar2-check-fill" style="font-size:1.1rem"></i> Confirm Booking';
+            }, 2500);
+            return;
+        }
+
+        const btn = document.getElementById('confirmBtn');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending confirmation…';
+        btn.style.opacity = '.8';
+    });
+
+    // ── Name/email → step update ───────────────────────────────────
+    document.getElementById('nameInput').addEventListener('input', updateSteps);
+    document.getElementById('emailInput').addEventListener('input', updateSteps);
+
+    // ── Init ───────────────────────────────────────────────────────
+    renderCal();
+    renderTimeSlots();
+    updateSteps();
+</script>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Resume — Alex Mercer{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════ PAGE HERO ═══════════════════ -->
+<section class="page-hero py-5 mt-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3" data-aos="fade-up">
+      <div>
+        <span class="section-tag">Curriculum Vitae</span>
+        <h1 class="page-title mt-2">My <span class="text-primary-glow">Resume</span></h1>
+      </div>
+      <a href="{{ url_for('download_resume') }}" class="btn-glow-primary btn-download-resume">
+        <i class="bi bi-download me-2"></i>Download PDF
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ RESUME BODY ═══════════════════ -->
+<section class="section-block py-3">
+  <div class="container">
+    <div class="resume-wrapper glass-card p-5" data-aos="fade-up">
+
+      <!-- Header -->
+      <div class="resume-header text-center pb-4 mb-4" style="border-bottom: 1px solid #05e8fc30;">
+        <h2 class="resume-name">{{ profile.name }}</h2>
+        <p class="resume-headline">{{ profile.title }}</p>
+        <div class="resume-contact-row d-flex justify-content-center flex-wrap gap-4 mt-3">
+          <span><i class="bi bi-envelope-fill me-1" style="color: var(--primary)"></i>{{ profile.email }}</span>
+          <span><i class="bi bi-geo-alt-fill me-1" style="color: var(--primary)"></i>{{ profile.location }}</span>
+          <span><i class="bi bi-github me-1" style="color: var(--primary)"></i>github.com/alexmercer</span>
+          <span><i class="bi bi-linkedin me-1" style="color: var(--primary)"></i>linkedin.com/in/alexmercer</span>
+        </div>
+      </div>
+
+      <!-- Two-column layout -->
+      <div class="row g-5">
+
+        <!-- LEFT COLUMN -->
+        <div class="col-lg-8">
+
+          <!-- Summary -->
+          <div class="resume-section mb-5">
+            <h3 class="resume-section-title">
+              <i class="bi bi-person-lines-fill me-2"></i>Professional Summary
+            </h3>
+            <p class="resume-text">
+              Results-driven Full-Stack Developer and Creative Technologist with 6+ years of experience 
+              designing and building scalable web applications, AI-powered tools, and immersive digital 
+              experiences. Proven track record of delivering high-impact products for startups and 
+              Fortune 500 companies. Passionate about clean architecture, beautiful UI, and leveraging 
+              emerging technologies to solve real-world problems.
+            </p>
+          </div>
+
+          <!-- Experience -->
+          <div class="resume-section mb-5">
+            <h3 class="resume-section-title">
+              <i class="bi bi-briefcase-fill me-2"></i>Work Experience
+            </h3>
+
+            {% set jobs = [
+              ('Senior Full-Stack Developer', 'NovaTech Solutions', '2024 – Present', 'San Francisco, CA', [
+                'Led architecture of microservices platform serving 50K+ active users with 99.9% uptime',
+                'Reduced API latency by 40% through Redis caching and query optimization',
+                'Mentored a team of 5 junior developers and established code review standards',
+                'Integrated GPT-4 for intelligent content generation features (30% engagement boost)',
+              ]),
+              ('Full-Stack Engineer', 'Creative Labs Inc.', '2022 – 2024', 'Remote', [
+                'Delivered 15+ production web applications across fintech, health, and e-commerce sectors',
+                'Built real-time collaborative tools handling 10K+ concurrent WebSocket connections',
+                'Designed system architecture reducing cloud costs by $45K/year through optimization',
+                'Championed a component design system adopted across 8 internal projects',
+              ]),
+              ('Frontend Developer', 'PixelForge Studio', '2021 – 2022', 'New York, NY', [
+                'Created immersive Three.js experiences for global brand campaigns (Nike, Adobe)',
+                'Implemented GSAP animations boosting user engagement metrics by 45%',
+                'Built responsive, accessible UIs meeting WCAG 2.1 AA standards across all projects',
+              ]),
+            ] %}
+
+            {% for title, company, dates, location, bullets in jobs %}
+            <div class="resume-job mb-4">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+                <div>
+                  <h4 class="resume-job-title">{{ title }}</h4>
+                  <div class="resume-company">
+                    <i class="bi bi-building me-1"></i>{{ company }}
+                    <span class="ms-2 resume-location"><i class="bi bi-geo-alt me-1"></i>{{ location }}</span>
+                  </div>
+                </div>
+                <span class="resume-dates">{{ dates }}</span>
+              </div>
+              <ul class="resume-bullets mt-2">
+                {% for bullet in bullets %}
+                <li>{{ bullet }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Education -->
+          <div class="resume-section">
+            <h3 class="resume-section-title">
+              <i class="bi bi-mortarboard-fill me-2"></i>Education
+            </h3>
+            <div class="resume-job">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+                <div>
+                  <h4 class="resume-job-title">B.S. Computer Science</h4>
+                  <div class="resume-company">
+                    <i class="bi bi-building me-1"></i>Massachusetts Institute of Technology (MIT)
+                  </div>
+                </div>
+                <span class="resume-dates">2017 – 2021</span>
+              </div>
+              <ul class="resume-bullets mt-2">
+                <li>Graduated with Honors — GPA 3.89/4.0</li>
+                <li>Focus: Human-Computer Interaction & Distributed Systems</li>
+                <li>Dean's List 2019, 2020, 2021</li>
+                <li>Senior Thesis: "Real-time Collaborative Code Editors using CRDTs"</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-lg-4">
+
+          <!-- Skills -->
+          <div class="resume-section mb-5">
+            <h3 class="resume-section-title">
+              <i class="bi bi-code-slash me-2"></i>Skills
+            </h3>
+            {% for skill in skills %}
+            <div class="skill-item mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="skill-name" style="font-size: 0.85rem;">{{ skill.name }}</span>
+                <span class="skill-pct" style="font-size: 0.85rem;">{{ skill.level }}%</span>
+              </div>
+              <div class="skill-bar-track">
+                <div class="skill-bar-fill" data-width="{{ skill.level }}"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Certifications -->
+          <div class="resume-section mb-5">
+            <h3 class="resume-section-title">
+              <i class="bi bi-award-fill me-2"></i>Certifications
+            </h3>
+            {% set certs = [
+              ('AWS Solutions Architect', 'Amazon Web Services', '2023'),
+              ('TensorFlow Developer', 'Google', '2022'),
+              ('Meta React Developer', 'Meta / Coursera', '2022'),
+              ('Docker & Kubernetes', 'CNCF', '2021'),
+            ] %}
+            {% for name, issuer, year in certs %}
+            <div class="cert-item">
+              <div class="cert-name">{{ name }}</div>
+              <div class="cert-meta">{{ issuer }} · {{ year }}</div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Languages -->
+          <div class="resume-section mb-5">
+            <h3 class="resume-section-title">
+              <i class="bi bi-translate me-2"></i>Languages
+            </h3>
+            <div class="lang-item d-flex justify-content-between">
+              <span>English</span><span class="lang-level">Native</span>
+            </div>
+            <div class="lang-item d-flex justify-content-between">
+              <span>Spanish</span><span class="lang-level">Fluent</span>
+            </div>
+            <div class="lang-item d-flex justify-content-between">
+              <span>French</span><span class="lang-level">Basic</span>
+            </div>
+          </div>
+
+          <!-- Achievements -->
+          <div class="resume-section">
+            <h3 class="resume-section-title">
+              <i class="bi bi-trophy-fill me-2"></i>Achievements
+            </h3>
+            {% set achievements = [
+              ('🏆', 'Awwwards Site of the Day', '2023'),
+              ('🥇', 'HackMIT Winner', '2020'),
+              ('⭐', '2K+ GitHub Stars', '2024'),
+              ('📝', '15K Blog Subscribers', '2024'),
+            ] %}
+            {% for emoji, name, year in achievements %}
+            <div class="cert-item">
+              <div class="cert-name">{{ emoji }} {{ name }}</div>
+              <div class="cert-meta">{{ year }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Download CTA -->
+      <div class="text-center mt-5 pt-4" style="border-top: 1px solid #05e8fc30;">
+        <p style="color: var(--light);">Want a copy? Download the full PDF version.</p>
+        <a href="{{ url_for('download_resume') }}" class="btn-glow-primary mt-2">
+          <i class="bi bi-file-earmark-pdf-fill me-2"></i>Download Resume PDF
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

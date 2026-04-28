@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Contact — Alex Mercer{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════ PAGE HERO ═══════════════════ -->
+<section class="page-hero py-6 mt-5">
+  <div class="container">
+    <div class="row align-items-center g-5">
+
+      <!-- Left: Info -->
+      <div class="col-lg-5" data-aos="fade-right">
+        <span class="section-tag">Get in Touch</span>
+        <h1 class="page-title mt-2">Let's <span class="text-primary-glow">Connect</span></h1>
+        <p class="page-sub mt-3">
+          Have a project in mind, a question, or just want to say hi? 
+          I'd love to hear from you. I typically respond within 24 hours.
+        </p>
+
+        <div class="contact-info-list mt-5">
+          {% set info = [
+            ('bi-envelope-at-fill', 'Email', profile.email, 'mailto:' + profile.email),
+            ('bi-geo-alt-fill', 'Location', profile.location, '#'),
+            ('bi-github', 'GitHub', 'github.com/alexmercer', profile.github),
+            ('bi-linkedin', 'LinkedIn', 'linkedin.com/in/alexmercer', profile.linkedin),
+          ] %}
+          {% for icon, label, value, href in info %}
+          <a href="{{ href }}" class="contact-info-item" target="_blank">
+            <div class="contact-icon-wrap">
+              <i class="bi {{ icon }}"></i>
+            </div>
+            <div>
+              <div class="contact-label">{{ label }}</div>
+              <div class="contact-value">{{ value }}</div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+
+        <!-- Availability badge -->
+        <div class="availability-badge mt-5">
+          <span class="avail-dot"></span>
+          <span>Available for freelance & full-time roles</span>
+        </div>
+      </div>
+
+      <!-- Right: Form -->
+      <div class="col-lg-7" data-aos="fade-left" data-aos-delay="200">
+        <div class="contact-form-glass glass-card p-5">
+          <h3 class="mb-4" style="color: var(--primary); font-family: 'Orbitron', sans-serif; font-size: 1.3rem;">
+            Send a Message
+          </h3>
+
+          <form method="POST" action="{{ url_for('contact') }}" class="contact-form" id="contactForm" novalidate>
+
+            <div class="row g-4">
+              <!-- Name -->
+              <div class="col-md-6">
+                <div class="float-label-wrap">
+                  <input type="text" id="name" name="name" class="float-input" placeholder=" " required />
+                  <label for="name" class="float-label">Your Name *</label>
+                  <i class="bi bi-person float-icon"></i>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="col-md-6">
+                <div class="float-label-wrap">
+                  <input type="email" id="email" name="email" class="float-input" placeholder=" " required />
+                  <label for="email" class="float-label">Email Address *</label>
+                  <i class="bi bi-envelope float-icon"></i>
+                </div>
+              </div>
+
+              <!-- Subject -->
+              <div class="col-12">
+                <div class="float-label-wrap">
+                  <input type="text" id="subject" name="subject" class="float-input" placeholder=" " />
+                  <label for="subject" class="float-label">Subject</label>
+                  <i class="bi bi-chat-square-text float-icon"></i>
+                </div>
+              </div>
+
+              <!-- Project Type -->
+              <div class="col-12">
+                <p class="mb-2" style="color: var(--light); font-size: 0.85rem;">I'm interested in...</p>
+                <div class="interest-tags d-flex flex-wrap gap-2">
+                  {% for tag in ['Web Development', 'UI/UX Design', 'AI Integration', 'Mobile App', 'Consulting', 'Just Saying Hi 👋'] %}
+                  <label class="interest-tag-label">
+                    <input type="checkbox" name="interests" value="{{ tag }}" class="d-none" />
+                    <span class="interest-tag-btn">{{ tag }}</span>
+                  </label>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <!-- Message -->
+              <div class="col-12">
+                <div class="float-label-wrap">
+                  <textarea id="message" name="message" class="float-input float-textarea" placeholder=" " rows="5" required></textarea>
+                  <label for="message" class="float-label">Your Message *</label>
+                  <i class="bi bi-pencil-square float-icon"></i>
+                </div>
+                <div class="char-count text-end mt-1">
+                  <span id="charCount">0</span> / 1000 characters
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <div class="col-12">
+                <button type="submit" class="btn-glow-primary w-100 submit-btn" id="submitBtn">
+                  <span class="submit-text">
+                    <i class="bi bi-send-fill me-2"></i>Send Message
+                  </span>
+                  <span class="submit-loading d-none">
+                    <span class="spinner-border spinner-border-sm me-2"></span>Sending...
+                  </span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ MAP / EXTRA ═══════════════════ -->
+<section class="section-block py-5">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+
+      <div class="col-md-4" data-aos="fade-up">
+        <div class="cta-mini-card glass-card p-4 text-center">
+          <i class="bi bi-clock-fill" style="font-size: 2rem; color: var(--primary);"></i>
+          <h5 class="mt-3">Response Time</h5>
+          <p style="color: var(--light);">I typically respond within 24 hours on business days.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="cta-mini-card glass-card p-4 text-center">
+          <i class="bi bi-calendar-check-fill" style="font-size: 2rem; color: var(--primary);"></i>
+          <h5 class="mt-3">Book a Call</h5>
+          <p style="color: var(--light);">Schedule a 30-minute discovery call to discuss your project.</p>
+          <a href="{{ url_for('book_call') }}" class="read-more-link mt-2 d-inline-block">Schedule Now <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="cta-mini-card glass-card p-4 text-center">
+          <i class="bi bi-file-earmark-code-fill" style="font-size: 2rem; color: var(--primary);"></i>
+          <h5 class="mt-3">View My Work</h5>
+          <p style="color: var(--light);">Explore my portfolio and open-source contributions on GitHub.</p>
+          <a href="{{ profile.github }}" target="_blank" class="read-more-link mt-2 d-inline-block">
+            Visit GitHub <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Char counter
+  const msg = document.getElementById('message');
+  const cnt = document.getElementById('charCount');
+  if (msg) {
+    msg.addEventListener('input', () => {
+      cnt.textContent = msg.value.length;
+      if (msg.value.length > 900) cnt.style.color = 'var(--primary)';
+      else cnt.style.color = 'var(--light)';
+    });
+  }
+
+  // Interest tag toggle
+  document.querySelectorAll('.interest-tag-label input').forEach(cb => {
+    cb.addEventListener('change', function() {
+      this.nextElementSibling.classList.toggle('selected', this.checked);
+    });
+  });
+
+  // Form submit animation
+  document.getElementById('contactForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('submitBtn');
+    btn.querySelector('.submit-text').classList.add('d-none');
+    btn.querySelector('.submit-loading').classList.remove('d-none');
+    btn.disabled = true;
+  });
+</script>
+{% endblock %}

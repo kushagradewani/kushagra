@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}About — Alex Mercer{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════ PAGE HERO ═══════════════════ -->
+<section class="page-hero py-6 mt-5">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="section-tag">Get to Know Me</span>
+        <h1 class="page-title mt-2">
+          Passionate about <span class="text-primary-glow">code</span> &amp;
+          <span class="text-primary-glow">craft</span>
+        </h1>
+        <div class="about-bio mt-4">
+          <p>
+            I'm <strong>Alex Mercer</strong>, a full-stack developer and creative technologist with 
+            <strong>6+ years</strong> of experience building digital products that blend 
+            technical excellence with stunning design.
+          </p>
+          <p>
+            My journey started with a curiosity about how websites work — that curiosity evolved 
+            into a career building everything from scrappy startups to enterprise-scale platforms. 
+            I believe the best software feels <em>invisible</em> — it just works, beautifully.
+          </p>
+          <p>
+            When I'm not pushing pixels or debugging at 2am, you'll find me exploring generative 
+            art, contributing to open-source, or hiking with a good podcast. I'm based in 
+            <strong>San Francisco, CA</strong> and available for exciting remote opportunities worldwide.
+          </p>
+        </div>
+
+        <div class="d-flex gap-3 mt-4 flex-wrap">
+          <a href="{{ url_for('contact') }}" class="btn-glow-primary">
+            <i class="bi bi-chat-dots-fill me-2"></i>Let's Connect
+          </a>
+          <a href="{{ url_for('download_resume') }}" class="btn-glow-outline">
+            <i class="bi bi-download me-2"></i>Download CV
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
+        <!-- Highlights Grid -->
+        <div class="row g-3">
+          {% set highlights = [
+            ('bi-trophy-fill', 'Award Winning', '3x Awwwards Nominee for UI Excellence'),
+            ('bi-mortarboard-fill', 'MIT Graduate', 'B.S. Computer Science, Dean\'s List'),
+            ('bi-globe', 'Global Reach', 'Worked with clients in 15+ countries'),
+            ('bi-heart-fill', 'Open Source', '2K+ GitHub stars across projects'),
+          ] %}
+          {% for icon, title, desc in highlights %}
+          <div class="col-6">
+            <div class="highlight-card glass-card p-3 h-100">
+              <i class="bi {{ icon }} highlight-icon"></i>
+              <h5 class="highlight-title mt-2">{{ title }}</h5>
+              <p class="highlight-desc">{{ desc }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SKILLS ═══════════════════ -->
+<section class="section-block py-6">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <span class="section-tag">Proficiencies</span>
+      <h2 class="section-title">Skills & <span class="text-primary-glow">Expertise</span></h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7" data-aos="fade-right">
+        <div class="glass-card p-4">
+          <h4 class="mb-4" style="color: var(--primary)">Core Competencies</h4>
+          {% for skill in skills %}
+          <div class="skill-item mb-4">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="skill-name">{{ skill.name }}</span>
+              <span class="skill-pct">{{ skill.level }}%</span>
+            </div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill" data-width="{{ skill.level }}"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-5" data-aos="fade-left" data-aos-delay="100">
+        <!-- Circular skills -->
+        <div class="glass-card p-4 h-100">
+          <h4 class="mb-4" style="color: var(--primary)">Domain Mastery</h4>
+          <div class="row g-3">
+            {% set domains = [
+              ('Frontend', 88, '#05e8fc'),
+              ('Backend', 92, '#7c3aed'),
+              ('AI/ML', 75, '#10b981'),
+              ('DevOps', 70, '#f59e0b'),
+            ] %}
+            {% for name, pct, color in domains %}
+            <div class="col-6 text-center">
+              <div class="circular-skill" data-pct="{{ pct }}" data-color="{{ color }}">
+                <svg width="100" height="100" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff10" stroke-width="8"/>
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="{{ color }}" stroke-width="8"
+                    stroke-dasharray="263.9" stroke-dashoffset="{{ 263.9 - (263.9 * pct / 100) }}"
+                    stroke-linecap="round" transform="rotate(-90 50 50)"
+                    class="circ-progress" style="--final-offset: {{ 263.9 - (263.9 * pct / 100) }}"/>
+                  <text x="50" y="55" text-anchor="middle" fill="{{ color }}" font-size="18" font-weight="700" font-family="Orbitron">{{ pct }}</text>
+                </svg>
+                <p class="circ-label mt-1">{{ name }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TOOLS / TECHNOLOGIES ═══════════════════ -->
+<section class="section-block py-5">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <span class="section-tag">Arsenal</span>
+      <h2 class="section-title">Tools & <span class="text-primary-glow">Technologies</span></h2>
+    </div>
+    <div class="tools-grid" data-aos="fade-up" data-aos-delay="100">
+      {% for tool in tools %}
+      <div class="tool-item glass-card">
+        <span class="tool-icon">{{ tool.icon }}</span>
+        <span class="tool-name">{{ tool.name }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TIMELINE ═══════════════════ -->
+<section class="section-block timeline-section py-6">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <span class="section-tag">Journey</span>
+      <h2 class="section-title">Experience & <span class="text-primary-glow">Education</span></h2>
+    </div>
+
+    <div class="timeline-wrap">
+      {% for item in timeline %}
+      <div class="timeline-item {% if item.type == 'edu' %}timeline-edu{% endif %}"
+           data-aos="fade-{% if loop.index is odd %}right{% else %}left{% endif %}"
+           data-aos-delay="{{ loop.index0 * 100 }}">
+        <div class="timeline-dot">
+          <i class="bi {% if item.type == 'work' %}bi-briefcase-fill{% else %}bi-mortarboard-fill{% endif %}"></i>
+        </div>
+        <div class="timeline-card glass-card p-4">
+          <div class="timeline-year">{{ item.year }}</div>
+          <h4 class="timeline-role">{{ item.title }}</h4>
+          <div class="timeline-org">
+            <i class="bi bi-building me-1"></i>{{ item.org }}
+          </div>
+          <p class="timeline-desc mt-2">{{ item.desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ INTERESTS ═══════════════════ -->
+<section class="section-block py-5">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <span class="section-tag">Beyond Code</span>
+      <h2 class="section-title">Interests & <span class="text-primary-glow">Passions</span></h2>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% set interests = [
+        ('🎨', 'Generative Art', 'Creating algorithmic visuals with Processing & p5.js'),
+        ('🏔️', 'Hiking', 'Exploring trails across California & the Sierras'),
+        ('🎮', 'Game Dev', 'Building indie games in Unity as a creative outlet'),
+        ('📚', 'Tech Writing', 'Sharing knowledge through blogs and open-source docs'),
+        ('🎵', 'Electronic Music', 'Producing ambient soundscapes in Ableton Live'),
+        ('🌍', 'Travel', 'Seeking inspiration from cultures around the world'),
+      ] %}
+      {% for emoji, name, desc in interests %}
+      <div class="col-md-4 col-sm-6" data-aos="zoom-in" data-aos-delay="{{ loop.index0 * 60 }}">
+        <div class="interest-card glass-card p-3 d-flex align-items-center gap-3">
+          <span class="interest-emoji">{{ emoji }}</span>
+          <div>
+            <div class="interest-name">{{ name }}</div>
+            <div class="interest-desc">{{ desc }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

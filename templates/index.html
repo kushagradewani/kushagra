@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block title %}Alex Mercer — Full-Stack Developer & Creative Technologist{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero-section" id="hero">
+  <div class="container">
+    <div class="row align-items-center min-vh-100">
+
+      <!-- LEFT: Text -->
+      <div class="col-lg-7 hero-text-col" data-aos="fade-right" data-aos-duration="1000">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>Available for new projects</span>
+        </div>
+
+        <h1 class="hero-name">
+          Hi, I'm <span class="name-glow">Alex Mercer</span>
+        </h1>
+
+        <div class="hero-title-wrap">
+          <span class="hero-title-prefix">I'm a </span>
+          <span class="typing-text" id="typingText"></span>
+          <span class="typing-cursor">|</span>
+        </div>
+
+        <p class="hero-tagline">
+          Architecting tomorrow's digital landscapes — from elegant backends
+          to breathtaking user experiences. I turn bold ideas into living,
+          breathing software.
+        </p>
+
+        <div class="hero-cta d-flex flex-wrap gap-3 mt-4">
+          <a href="{{ url_for('projects') }}" class="btn-glow-primary">
+            <i class="bi bi-grid-3x3-gap-fill me-2"></i>View My Work
+          </a>
+          <a href="{{ url_for('contact') }}" class="btn-glow-outline">
+            <i class="bi bi-send-fill me-2"></i>Let's Talk
+          </a>
+        </div>
+
+        <!-- Tech stack badges -->
+        <div class="hero-stack mt-4">
+          <span class="stack-label">Currently working with:</span>
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            {% for t in ['Python', 'React', 'Flask', 'Next.js', 'Docker', 'AI/ML'] %}
+            <span class="tech-badge">{{ t }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Profile Image -->
+      <div class="col-lg-5 text-center hero-img-col" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="200">
+        <div class="profile-wrapper">
+          <div class="profile-ring-outer"></div>
+          <div class="profile-ring-mid"></div>
+          <div class="profile-img-frame">
+            <!-- SVG Avatar -->
+            <svg width="220" height="220" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="skinGrad" cx="50%" cy="40%" r="50%">
+                  <stop offset="0%" stop-color="#f0c080" />
+                  <stop offset="100%" stop-color="#d4924a" />
+                </radialGradient>
+                <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#05e8fc22" />
+                  <stop offset="100%" stop-color="#191C2488" />
+                </radialGradient>
+              </defs>
+              <circle cx="110" cy="110" r="108" fill="url(#bgGrad)" stroke="#05e8fc" stroke-width="1.5" />
+              <!-- Body -->
+              <ellipse cx="110" cy="185" rx="58" ry="40" fill="#1a2040" />
+              <!-- Shirt -->
+              <path d="M68 175 Q110 155 152 175 L155 220 H65 Z" fill="#0d1520" />
+              <!-- Collar -->
+              <path d="M95 175 L110 165 L125 175 L118 195 H102 Z" fill="#05e8fc22" />
+              <!-- Head -->
+              <ellipse cx="110" cy="118" rx="42" ry="46" fill="url(#skinGrad)" />
+              <!-- Hair -->
+              <path d="M68 108 Q70 72 110 70 Q150 72 152 108 Q145 88 110 86 Q75 88 68 108Z" fill="#1a0f05" />
+              <path d="M68 105 Q65 90 70 82" stroke="#1a0f05" stroke-width="8" stroke-linecap="round" fill="none" />
+              <path d="M152 105 Q155 90 150 82" stroke="#1a0f05" stroke-width="8" stroke-linecap="round" fill="none" />
+              <!-- Eyes -->
+              <ellipse cx="96" cy="115" rx="6" ry="7" fill="#1a0f05" />
+              <ellipse cx="124" cy="115" rx="6" ry="7" fill="#1a0f05" />
+              <circle cx="98" cy="113" r="2" fill="white" />
+              <circle cx="126" cy="113" r="2" fill="white" />
+              <!-- Eyebrows -->
+              <path d="M88 105 Q96 101 104 105" stroke="#1a0f05" stroke-width="2.5" stroke-linecap="round"
+                fill="none" />
+              <path d="M116 105 Q124 101 132 105" stroke="#1a0f05" stroke-width="2.5" stroke-linecap="round"
+                fill="none" />
+              <!-- Nose -->
+              <path d="M108 120 Q106 130 108 133 Q110 135 112 133 Q114 130 112 120" stroke="#c4824a" stroke-width="1.5"
+                fill="none" stroke-linecap="round" />
+              <!-- Smile -->
+              <path d="M96 143 Q110 153 124 143" stroke="#c4824a" stroke-width="2" fill="none" stroke-linecap="round" />
+              <!-- Glasses -->
+              <rect x="84" y="109" width="26" height="18" rx="8" stroke="#05e8fc" stroke-width="1.8" fill="none"
+                opacity="0.7" />
+              <rect x="112" y="109" width="26" height="18" rx="8" stroke="#05e8fc" stroke-width="1.8" fill="none"
+                opacity="0.7" />
+              <line x1="110" y1="117" x2="112" y2="117" stroke="#05e8fc" stroke-width="1.5" opacity="0.7" />
+              <line x1="68" y1="117" x2="84" y2="117" stroke="#05e8fc" stroke-width="1.5" opacity="0.7" />
+              <line x1="138" y1="117" x2="154" y2="117" stroke="#05e8fc" stroke-width="1.5" opacity="0.7" />
+              <!-- Code symbol on shirt -->
+              <text x="100" y="210" fill="#05e8fc" font-family="monospace" font-size="11" opacity="0.6">&lt;/&gt;</text>
+            </svg>
+          </div>
+          <!-- Floating badges -->
+          <div class="float-badge float-badge-1">
+            <i class="bi bi-code-slash"></i> 6+ Yrs
+          </div>
+          <div class="float-badge float-badge-2">
+            <i class="bi bi-star-fill"></i> 48 Projects
+          </div>
+          <div class="float-badge float-badge-3">
+            <i class="bi bi-award-fill"></i> Award Winner
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Scroll indicator -->
+    <!-- <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div> -->
+  </div>
+</section>
+
+<!-- ═══════════════════ STATS ═══════════════════ -->
+<section class="stats-section py-5">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+      {% set stats_data = [
+      ('bi-collection-fill', profile.stats.projects, 'Projects Completed', '#'),
+      ('bi-cpu-fill', profile.stats.technologies, 'Technologies Mastered', '+'),
+      ('bi-clock-history', profile.stats.experience, 'Years of Experience', '+'),
+      ('bi-people-fill', profile.stats.clients, 'Happy Clients', '+'),
+      ] %}
+      {% for icon, value, label, suffix in stats_data %}
+      <div class="col-6 col-md-3" data-aos="zoom-in" data-aos-delay="{{ loop.index0 * 100 }}">
+        <div class="stat-card glass-card">
+          <i class="bi {{ icon }} stat-icon"></i>
+          <div class="stat-number" data-target="{{ value }}">0<span class="stat-suffix">{{ suffix }}</span></div>
+          <div class="stat-label">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FEATURED PROJECTS ═══════════════════ -->
+<section class="section-block py-6">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <span class="section-tag">Portfolio</span>
+      <h2 class="section-title">Featured <span class="text-primary-glow">Projects</span></h2>
+      <p class="section-sub">A selection of work that pushes boundaries and delivers impact.</p>
+    </div>
+
+    <div class="row g-4">
+      {% for project in featured %}
+      <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 150 }}">
+        <div class="project-card glass-card h-100" data-tilt>
+          <div class="project-img-wrap">
+            <div class="project-img-placeholder proj-color-{{ loop.index }}">
+              <svg width="100%" height="160" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="pg{{ loop.index }}" x1="0%" y1="0%" x2="100%" y2="100%">
+                    {% if loop.index == 1 %}
+                    <stop offset="0%" stop-color="#05e8fc22" />
+                    <stop offset="100%" stop-color="#7c3aed44" />
+                    {% elif loop.index == 2 %}
+                    <stop offset="0%" stop-color="#05e8fc22" />
+                    <stop offset="100%" stop-color="#059bfc44" />
+                    {% else %}
+                    <stop offset="0%" stop-color="#05e8fc22" />
+                    <stop offset="100%" stop-color="#10b98144" />
+                    {% endif %}
+                  </linearGradient>
+                </defs>
+                <rect width="400" height="160" fill="url(#pg{{ loop.index }})" />
+                <text x="200" y="75" text-anchor="middle" fill="#05e8fc" font-family="monospace" font-size="28"
+                  opacity="0.5">{{ '{' }}{{ loop.index }}{{ '}' }}</text>
+                <text x="200" y="105" text-anchor="middle" fill="#05e8fc88" font-family="monospace" font-size="13">{{
+                  project.category.upper() }}</text>
+                <!-- Abstract lines -->
+                <line x1="20" y1="130" x2="120" y2="90" stroke="#05e8fc" stroke-width="0.5" opacity="0.3" />
+                <line x1="280" y1="30" x2="380" y2="70" stroke="#05e8fc" stroke-width="0.5" opacity="0.3" />
+                <circle cx="350" cy="30" r="20" fill="none" stroke="#05e8fc" stroke-width="0.5" opacity="0.3" />
+                <circle cx="50" cy="130" r="15" fill="none" stroke="#05e8fc" stroke-width="0.5" opacity="0.3" />
+              </svg>
+            </div>
+            <div class="project-overlay">
+              <a href="{{ project.github }}" class="btn-icon" title="GitHub"><i class="bi bi-github"></i></a>
+              <a href="{{ project.live }}" class="btn-icon" title="Live Demo"><i
+                  class="bi bi-box-arrow-up-right"></i></a>
+            </div>
+          </div>
+
+          <div class="project-body p-4">
+            <span class="project-cat-badge">{{ project.category.upper() }}</span>
+            <h3 class="project-title mt-2">{{ project.title }}</h3>
+            <p class="project-desc">{{ project.description[:110] }}...</p>
+            <div class="tech-stack d-flex flex-wrap gap-2 mt-3">
+              {% for t in project.tech[:4] %}
+              <span class="tech-pill">{{ t }}</span>
+              {% endfor %}
+            </div><br>
+            <a class="view-details-btn mt-3" href="{{ url_for('project_detail', slug=project.slug) }}"
+              style="text-decoration: none;">
+              View Details <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-5" data-aos="fade-up">
+      <a href="{{ url_for('projects') }}" class="btn-glow-outline">
+        <i class="bi bi-grid me-2"></i>View All Projects
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SERVICES ═══════════════════ -->
+<section class="section-block services-section py-6">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <span class="section-tag">What I Do</span>
+      <h2 class="section-title">Services & <span class="text-primary-glow">Expertise</span></h2>
+    </div>
+
+    <div class="row g-4">
+      {% set services = [
+      ('bi-code-slash', 'Full-Stack Development', 'End-to-end web applications from database architecture to
+      pixel-perfect frontends using modern frameworks.'),
+      ('bi-phone', 'UI/UX Design', 'Designing intuitive, visually stunning interfaces that engage users and convert
+      visitors into customers.'),
+      ('bi-robot', 'AI & ML Integration', 'Embedding intelligent features — recommendation engines, NLP, computer vision
+      — into real-world products.'),
+      ('bi-cloud-arrow-up', 'Cloud & DevOps', 'Building robust CI/CD pipelines, containerized deployments, and
+      cloud-native architectures on AWS/GCP.'),
+      ] %}
+      {% for icon, title, desc in services %}
+      <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
+        <div class="service-card glass-card h-100 p-4 text-center">
+          <div class="service-icon-wrap">
+            <i class="bi {{ icon }}"></i>
+          </div>
+          <h4 class="service-title mt-3">{{ title }}</h4>
+          <p class="service-desc">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ BLOG TEASER ═══════════════════ -->
+<section class="section-block py-6">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <span class="section-tag">Thoughts</span>
+      <h2 class="section-title">Latest from the <span class="text-primary-glow">Blog</span></h2>
+    </div>
+
+    <div class="row g-4">
+      {% for post in blog %}
+      <div class="col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 150 }}">
+        <div class="blog-card glass-card h-100 p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="blog-tag">{{ post.tag }}</span>
+            <span class="blog-date"><i class="bi bi-calendar3 me-1"></i>{{ post.date }}</span>
+          </div>
+          <h4 class="blog-title">{{ post.title }}</h4>
+          <p class="blog-excerpt">{{ post.excerpt }}</p>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <span class="read-time"><i class="bi bi-clock me-1"></i>{{ post.read_time }}</span>
+            <a href="{{ url_for('blog') }}" class="read-more-link">Read More <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ CTA BANNER ═══════════════════ -->
+<section class="cta-section py-6">
+  <div class="container">
+    <div class="cta-glass glass-card p-5 text-center" data-aos="zoom-in">
+      <h2 class="cta-title">Ready to build something <span class="text-primary-glow">extraordinary</span>?</h2>
+      <p class="cta-sub mt-3">Let's collaborate and create something that makes people say wow.</p>
+      <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+        <a href="{{ url_for('contact') }}" class="btn-glow-primary">
+          <i class="bi bi-lightning-fill me-2"></i>Start a Project
+        </a>
+        <a href="{{ url_for('download_resume') }}" class="btn-glow-outline">
+          <i class="bi bi-download me-2"></i>Download Resume
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Typing animation data
+  window.typingWords = ['Full-Stack Developer', 'Creative Technologist', 'UI/UX Designer', 'AI Engineer', 'Problem Solver'];
+</script>
+{% endblock %}

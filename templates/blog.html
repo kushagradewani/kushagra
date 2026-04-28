@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Blog — Alex Mercer{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="page-hero blog-listing-hero py-6 mt-5">
+  <div class="container">
+    <div class="row align-items-end g-4">
+      <div class="col-lg-7" data-aos="fade-right">
+        <span class="section-tag">Writing & Ideas</span>
+        <h1 class="page-title mt-2">The <span class="text-primary-glow">Dev</span> Blog</h1>
+        <p class="page-sub mt-3">Deep dives into AI, full-stack architecture, design systems, and the craft of building great software. Written from real-world production experience.</p>
+        <div class="blog-meta-stats d-flex flex-wrap gap-4 mt-4">
+          <div class="blog-stat"><span class="blog-stat-num">{{ posts|length }}</span><span class="blog-stat-lbl">Articles</span></div>
+          <div class="blog-stat"><span class="blog-stat-num">15K</span><span class="blog-stat-lbl">Readers / mo</span></div>
+          <div class="blog-stat"><span class="blog-stat-num">3</span><span class="blog-stat-lbl">Topics</span></div>
+        </div>
+      </div>
+      <div class="col-lg-5" data-aos="fade-left" data-aos-delay="150">
+        <div class="newsletter-box glass-card p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="newsletter-icon"><i class="bi bi-envelope-heart-fill"></i></div>
+            <div>
+              <h5 class="mb-0" style="color:var(--text-primary)">Stay in the Loop</h5>
+              <p class="mb-0" style="font-size:.82rem;color:var(--light)">New articles every 2 weeks.</p>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <div class="float-label-wrap flex-grow-1">
+              <input type="email" class="float-input" placeholder=" " id="nlEmail"/>
+              <label class="float-label">Your email address</label>
+            </div>
+            <button class="btn-glow-primary" style="padding:.65rem 1.2rem;border-radius:10px;flex-shrink:0" onclick="subscribeNewsletter()">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+          <p class="mt-2 mb-0" style="font-size:.75rem;color:var(--light)">No spam, ever. Unsubscribe anytime.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED POST -->
+{% set featured = posts[0] %}
+<section class="section-block pb-2">
+  <div class="container">
+    <div class="featured-post-card glass-card overflow-hidden" data-aos="fade-up">
+      <div class="row g-0 align-items-stretch">
+        <div class="col-lg-5">
+          <div class="featured-post-visual h-100 d-flex align-items-center justify-content-center"
+               style="background:linear-gradient(135deg,{{ featured.cover_color_a }}20,{{ featured.cover_color_b }}30);min-height:280px;position:relative;overflow:hidden;">
+            <svg class="position-absolute w-100 h-100" viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="opacity:.12;top:0;left:0">
+              {% for i in [0,40,80,120,160,200,240,280,320,360,400] %}<line x1="{{ i }}" y1="0" x2="{{ i }}" y2="300" stroke="{{ featured.cover_color_a }}" stroke-width="0.5"/>{% endfor %}
+              {% for i in [0,40,80,120,160,200,240,280,300] %}<line x1="0" y1="{{ i }}" x2="400" y2="{{ i }}" stroke="{{ featured.cover_color_a }}" stroke-width="0.5"/>{% endfor %}
+            </svg>
+            <div class="text-center position-relative">
+              <div class="featured-emoji">{{ featured.cover_emoji }}</div>
+              <div class="featured-post-label mt-2">FEATURED ARTICLE</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7 p-5 d-flex flex-column justify-content-center">
+          <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+            <span class="blog-tag" style="background:{{ featured.tag_color }}18;border-color:{{ featured.tag_color }}40;color:{{ featured.tag_color }}">{{ featured.tag }}</span>
+            <span class="blog-date"><i class="bi bi-calendar3 me-1"></i>{{ featured.date }}</span>
+            <span class="read-time"><i class="bi bi-clock me-1"></i>{{ featured.read_time }}</span>
+          </div>
+          <h2 class="featured-post-title">{{ featured.title }}</h2>
+          <p class="blog-excerpt mt-3">{{ featured.excerpt }}</p>
+          <div class="d-flex align-items-center justify-content-between mt-4 flex-wrap gap-3">
+            <div class="d-flex gap-4">
+              <span style="font-size:.8rem;color:var(--light)"><i class="bi bi-eye me-1"></i>{{ featured.views }} views</span>
+              <span style="font-size:.8rem;color:var(--light)"><i class="bi bi-heart me-1"></i>{{ featured.likes }} likes</span>
+            </div>
+            <a href="{{ url_for('blog_detail', slug=featured.slug) }}" class="btn-glow-primary">
+              <i class="bi bi-book-fill me-2"></i>Read Article
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER + SEARCH -->
+<section class="section-block py-4">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3" data-aos="fade-up">
+      <div class="filter-wrap" id="tagFilters">
+        <button class="filter-btn active" data-tag="all" onclick="filterByTag('all')">📚 All</button>
+        {% set seen = [] %}
+        {% for post in posts %}
+          {% if post.tag not in seen %}
+            {% set _ = seen.append(post.tag) %}
+            <button class="filter-btn" data-tag="{{ post.tag }}" onclick="filterByTag('{{ post.tag }}')">{{ post.tag }}</button>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="blog-search-wrap">
+        <i class="bi bi-search blog-search-icon"></i>
+        <input type="text" class="blog-search-input" placeholder="Search articles…" id="blogSearch" oninput="searchPosts(this.value)"/>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POSTS GRID -->
+<section class="section-block py-3 pb-6">
+  <div class="container">
+    <div class="row g-4" id="postsGrid">
+      {% for post in posts %}
+      <div class="col-md-6 col-lg-4 post-grid-item" data-tag="{{ post.tag }}" data-title="{{ post.title|lower }}"
+           data-aos="fade-up" data-aos-delay="{{ loop.index0 % 3 * 100 }}">
+        <a href="{{ url_for('blog_detail', slug=post.slug) }}" class="text-decoration-none">
+          <div class="blog-card-full glass-card h-100 d-flex flex-column">
+            <!-- Visual header -->
+            <div class="blog-card-visual" style="background:linear-gradient(135deg,{{ post.cover_color_a }}18,{{ post.cover_color_b }}28);height:160px;position:relative;overflow:hidden;">
+              <svg class="position-absolute w-100 h-100" style="top:0;left:0;opacity:.1" viewBox="0 0 400 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                {% for i in [0,30,60,90,120,150,180,210,240,270,300,330,360,390] %}<line x1="{{ i }}" y1="0" x2="{{ i }}" y2="160" stroke="{{ post.cover_color_a }}" stroke-width="0.5"/>{% endfor %}
+                {% for i in [0,30,60,90,120,150] %}<line x1="0" y1="{{ i }}" x2="400" y2="{{ i }}" stroke="{{ post.cover_color_a }}" stroke-width="0.5"/>{% endfor %}
+              </svg>
+              <div class="d-flex align-items-center justify-content-center h-100 position-relative">
+                <span style="font-size:3.5rem;filter:drop-shadow(0 0 15px {{ post.cover_color_a }}60)">{{ post.cover_emoji }}</span>
+              </div>
+              <div class="blog-card-time-badge"><i class="bi bi-clock me-1"></i>{{ post.read_time }}</div>
+            </div>
+            <!-- Body -->
+            <div class="p-4 d-flex flex-column flex-grow-1">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <span class="blog-tag" style="background:{{ post.tag_color }}18;border-color:{{ post.tag_color }}40;color:{{ post.tag_color }}">{{ post.tag }}</span>
+                <span class="blog-date"><i class="bi bi-calendar3 me-1"></i>{{ post.date }}</span>
+              </div>
+              <h4 class="blog-title flex-grow-1">{{ post.title }}</h4>
+              <p class="blog-excerpt mt-2">{{ post.excerpt[:115] }}...</p>
+              <div class="d-flex align-items-center justify-content-between mt-4 pt-3" style="border-top:1px solid rgba(5,232,252,.08)">
+                <div class="d-flex gap-3">
+                  <span style="font-size:.75rem;color:var(--light)"><i class="bi bi-eye me-1"></i>{{ post.views }}</span>
+                  <span style="font-size:.75rem;color:var(--light)"><i class="bi bi-heart me-1"></i>{{ post.likes }}</span>
+                </div>
+                <span class="read-more-link" style="font-size:.82rem">Read <i class="bi bi-arrow-right ms-1"></i></span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+      <div class="col-12 d-none text-center py-5" id="noPostResults">
+        <i class="bi bi-search" style="font-size:3rem;color:var(--primary);opacity:.3"></i>
+        <p class="mt-3" style="color:var(--light)">No articles found.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section class="section-block py-5">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+      {% for emoji, name, desc, color in [('🤖','AI & Technology','Practical guides on integrating AI into real-world products.','#7c3aed'),('🎨','Design Systems','Building scalable, beautiful, consistent component libraries.','#10b981'),('⚡','Backend Engineering','APIs, databases, microservices — done right at scale.','#f59e0b')] %}
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
+        <div class="topic-card glass-card p-4 text-center h-100" style="border-color:{{ color }}25">
+          <span style="font-size:2.5rem">{{ emoji }}</span>
+          <h5 class="mt-3 mb-2" style="color:{{ color }};font-family:var(--font-display)">{{ name }}</h5>
+          <p style="font-size:.85rem;color:var(--text-secondary)">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function filterByTag(tag) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`[data-tag="${tag}"]`).classList.add('active');
+    let vis = 0;
+    document.querySelectorAll('.post-grid-item').forEach(item => {
+      const match = tag === 'all' || item.dataset.tag === tag;
+      item.style.display = match ? '' : 'none';
+      if (match) vis++;
+    });
+    document.getElementById('noPostResults').classList.toggle('d-none', vis > 0);
+  }
+  function searchPosts(q) {
+    let vis = 0;
+    document.querySelectorAll('.post-grid-item').forEach(item => {
+      const match = item.dataset.title.includes(q.toLowerCase());
+      item.style.display = match ? '' : 'none';
+      if (match) vis++;
+    });
+    document.getElementById('noPostResults').classList.toggle('d-none', vis > 0);
+  }
+  function subscribeNewsletter() {
+    const el = document.getElementById('nlEmail');
+    if (!el.value || !el.value.includes('@')) { el.style.borderColor='#ef4444'; setTimeout(()=>el.style.borderColor='',1500); return; }
+    el.value = '';
+    const msgEl = el.parentElement.parentElement.nextElementSibling;
+    msgEl.textContent = '✅ You\'re subscribed! Welcome aboard.';
+    msgEl.style.color = '#10b981';
+    setTimeout(() => { msgEl.textContent = 'No spam, ever. Unsubscribe anytime.'; msgEl.style.color = ''; }, 3000);
+  }
+</script>
+{% endblock %}
